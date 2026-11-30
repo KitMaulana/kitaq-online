@@ -95,7 +95,7 @@ class MonitorController extends Controller
         $total = $schedule->exam->effectiveQuestionCount();
 
         $cards = [];
-        $summary = ['all' => 0, 'not_started' => 0, 'in_progress' => 0, 'warned' => 0, 'locked' => 0, 'disconnected' => 0, 'submitted' => 0];
+        $summary = ['all' => 0, 'not_started' => 0, 'in_progress' => 0, 'warned' => 0, 'locked' => 0, 'disconnected' => 0, 'submitted' => 0, 'pending_answers' => 0, 'pending_students' => 0];
         $names = [];
         foreach ($students as $st) {
             $a = $attempts[$st->id] ?? null;
@@ -104,6 +104,12 @@ class MonitorController extends Controller
             $summary[$status]++;
             if ($a) {
                 $names[$a->id] = $st->name;
+            }
+            // Jawaban yang masih tertahan di HP (dilaporkan heartbeat) — hanya berarti selama masih mengerjakan.
+            $pending = $a && $a->isActive() ? (int) $a->pending_answers : 0;
+            if ($pending > 0) {
+                $summary['pending_answers'] += $pending;
+                $summary['pending_students']++;
             }
             $cards[] = [
                 'id' => $st->id,
@@ -121,6 +127,7 @@ class MonitorController extends Controller
                 'remaining' => $a && $a->isActive() ? $a->remainingSeconds() : null,
                 'device' => $a ? device_label($a->device_info) : null,
                 'ip' => $a?->ip_address,
+                'pending' => $pending,
                 'last_seen' => $a?->last_heartbeat_at ? (int) $a->last_heartbeat_at->diffInSeconds(now()) : null,
                 'lock_reason' => $a && $a->status === 'locked' ? ViolationPolicy::reasonFor((string) $a->lock_reason) : null,
                 'score' => $a && $a->isDone() ? $a->score : null,

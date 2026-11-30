@@ -37,23 +37,37 @@ class AttemptController extends Controller
         return response()->json($data, $status, ['Cache-Control' => 'no-store, private']);
     }
 
-    /** Waktu habis → kumpulkan otomatis lalu kembalikan true. */
-    private function expire(ExamAttempt $attempt): bool
+    /**
+     * Waktu habis? Mengembalikan true bila attempt tidak boleh menerima aksi ini lagi.
+     * - Masa tenggang (kitaq.persistence.answer_grace_sec) sudah lewat → kumpulkan otomatis.
+     * - Masih dalam masa tenggang → soal baru ditolak, tetapi jawaban tertunda dari HP ($allowGrace) tetap diterima
+     *   agar jawaban yang "sedang di jalan" pada detik-detik terakhir tidak hilang.
+     */
+    private function expire(ExamAttempt $attempt, bool $allowGrace = false): bool
     {
-        if (! $attempt->isDone() && $attempt->deadline_at && $attempt->deadline_at->isPast() && $attempt->schedule->status !== 'paused') {
+        if ($attempt->isDone()) {
+            return true;
+        }
+        if (! $attempt->timeIsUp() || $attempt->schedule->status === 'paused') {
+            return false;
+        }
+        if ($attempt->graceIsOver()) {
             $this->attempts->submit($attempt, false);
 
             return true;
         }
 
-        return $attempt->isDone();
+        return ! $allowGrace;
     }
 
     public function question(Request $request, ExamAttempt $attempt, int $no): JsonResponse
     {
         $this->owned($request, $attempt);
         if ($this->expire($attempt)) {
-            return $this->json(['message' => 'Waktu habis / sudah dikumpulkan.', 'state' => ['status' => 'done']], 423);
+            // Dalam masa tenggang: belum "done" — klien diminta mengumpulkan (beserta jawaban tertundanya).
+            $status = $attempt->isDone() ? 'done' : 'time_up';
+
+            return $this->json(['message' => 'Waktu habis / sudah dikumpulkan.', 'state' => ['status' => $status]], 423);
         }
         if ($attempt->isLocked()) {
             return $this->json(['message' => 'Ujian terkunci.', 'state' => $this->shield->state($attempt)], 423);
@@ -87,7 +101,7 @@ class AttemptController extends Controller
             'answers.*.rev' => ['required', 'integer', 'min:0'],
             'answers.*.flagged' => ['nullable', 'boolean'],
         ]);
-        if ($this->expire($attempt)) {
+        if ($this->expire($attempt, true)) {
             return $this->json(['message' => 'Waktu habis / sudah dikumpulkan.', 'saved' => []], 423);
         }
         if ($attempt->isLocked()) {
@@ -135,6 +149,8 @@ class AttemptController extends Controller
             'vw' => ['nullable', 'integer'], 'vh' => ['nullable', 'integer'], 'sw' => ['nullable', 'integer'], 'sh' => ['nullable', 'integer'],
             'blockers' => ['nullable', 'array'],
             'pending_events' => ['nullable', 'integer'],
+            'pending_answers' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'current_no' => ['nullable', 'integer', 'min:1', 'max:65535'],
         ]);
 
         return $this->json($this->shield->heartbeat($attempt, $p, $request));
@@ -152,9 +168,22 @@ class AttemptController extends Controller
         if ($attempt->isLocked()) {
             return $this->json(['message' => 'Ujian terkunci. Hubungi pengawas.'], 423);
         }
+        // Jawaban yang masih tertahan di HP ikut dikirim bersama "Kumpulkan" dan disimpan SEBELUM dinilai,
+        // sehingga kumpul tidak pernah meninggalkan jawaban (docs/PERSISTENSI.md).
+        $request->validate([
+            'answers' => ['nullable', 'array', 'max:' . (int) config('kitaq.persistence.max_submit_answers', 300)],
+            'answers.*.question_id' => ['required'],
+            'answers.*.rev' => ['required', 'integer', 'min:0'],
+            'answers.*.flagged' => ['nullable', 'boolean'],
+        ]);
+        $pending = (array) $request->input('answers', []);
+        $saved = [];
+        if (! $attempt->isDone() && $pending && ! $attempt->graceIsOver()) {
+            $saved = $this->attempts->saveAnswers($attempt, $pending);
+        }
         $this->attempts->submit($attempt, false);
 
-        return $this->json(['redirect' => route('student.exam.result', $attempt->exam_schedule_id)]);
+        return $this->json(['redirect' => route('student.exam.result', $attempt->exam_schedule_id), 'saved' => $saved]);
     }
 
     /** Gambar soal bertanda tangan (30 menit) — hanya untuk pemilik attempt yang belum selesai. */

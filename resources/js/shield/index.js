@@ -41,6 +41,7 @@ function uid() {
  *            iosRequireStandalone, physicalKeyboard:{mobile,desktop}, browsers:[],
  *            aiSignatures:[], heartbeatSec }
  *   ui: { onState(state), onBlocker(kind, show), onConnection(ok, offlineMs), onCommand(cmd), onDesktopKey(e) }
+ *   heartbeatExtra: () => object   (opsional) field tambahan yang ikut dikirim tiap heartbeat
  */
 export function createShield(cfg) {
   const platform = detectPlatform();
@@ -107,6 +108,8 @@ export function createShield(cfg) {
       online: navigator.onLine,
       blockers: [...blockers],
       pending_events: queue._read().length,
+      // Data tambahan dari aplikasi (mis. jumlah jawaban tertunda & nomor soal — docs/PERSISTENSI.md).
+      ...(typeof cfg.heartbeatExtra === 'function' ? safeExtra(cfg.heartbeatExtra) : {}),
     }),
     onState: applyState,
     onCommand: (c) => ui.onCommand && ui.onCommand(c),
@@ -154,4 +157,9 @@ export function createShield(cfg) {
 
     get state() { return serverState; },
   };
+}
+
+/** heartbeatExtra tidak boleh mematikan heartbeat bila melempar error. */
+function safeExtra(fn) {
+  try { const o = fn(); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
 }

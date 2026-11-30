@@ -1,5 +1,12 @@
 # Changelog — KITAQ ONLINE Starter Kit (CiptaKita.id)
 
+## 1.1.0 — 2026-11-30 (persistensi)
+- **Kumpul aman**: jawaban yang masih tertahan di HP ikut terkirim bersama "Kumpulkan" dan disimpan sebelum dinilai; saat waktu habis tanpa sinyal, HP terus mencoba mengumpulkan.
+- **Masa tenggang waktu habis** (`KITAQ_ANSWER_GRACE_SEC`, default 45 dtk): jawaban yang sedang di jalan tetap diterima; auto-submit & tutup jadwal menunggu tenggang.
+- **Kirim saat halaman ditutup** (fetch keepalive), **penyimpanan persisten** browser, deteksi memori HP penuh, **lanjut di soal terakhir** (HP & server).
+- **Monitoring**: "N jawaban belum terkirim dari HP" per siswa + peringatan di Tutup paksa / Kumpulkan paksa / Reset login.
+- **Koneksi database persisten** (`DB_PERSISTENT`) + pemantauan koneksi di Kesehatan Sistem. Lihat `docs/PERSISTENSI.md`.
+
 ## 1.0.0 — 2026-11-18 (aplikasi)
 - **Fase 1** Fondasi: Laravel 12 (`php ^8.2`), Tailwind v4 + Inter lokal, tiga entry Vite, dashboard admin custom (sidebar, topbar, tema terang/gelap, Ctrl+K) + 33 komponen `x-ui.*`, spatie/permission (4 role), guard `student`, SecurityHeaders, driver database, Super Admin bawaan, 2FA opsional.
 - **Fase 2** Data master (kelas, mapel + guru, ruang, sesi, tahun ajaran), siswa (CRUD, aksi massal, akomodasi, import Excel), pengguna (+ import), login NISN + tanggal lahir (format bebas, rate limit, pembekuan, satu sesi aktif, gerbang browser), kartu login PDF + QR.

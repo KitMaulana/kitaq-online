@@ -22,7 +22,8 @@ class AutoSubmitExpiredAttempts implements ShouldQueue
         ExamAttempt::query()
             ->whereIn('status', ExamAttempt::ACTIVE_STATUSES)
             ->whereNotNull('deadline_at')
-            ->where('deadline_at', '<=', now())
+            // Tunggu masa tenggang agar jawaban yang masih di jalan dari HP sempat tersimpan (docs/PERSISTENSI.md).
+            ->where('deadline_at', '<=', now()->subSeconds(ExamAttempt::answerGraceSeconds()))
             ->whereHas('schedule', fn ($q) => $q->where('status', '!=', 'paused'))
             ->orderBy('id')
             ->chunkById(200, function ($chunk) use ($attempts, &$n) {

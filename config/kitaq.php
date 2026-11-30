@@ -14,7 +14,7 @@ return [
 
     'name' => 'KITAQ ONLINE',
     'full_name' => 'KITA Assessment & Question — Online',
-    'version' => env('KITAQ_VERSION', '1.0.0'),
+    'version' => env('KITAQ_VERSION', '1.1.0'),
     'vendor' => 'CiptaKita.id',
     'vendor_tagline' => 'Solusi Digitalmu, dari kita!',
     'vendor_url' => 'https://ciptakita.id',
@@ -88,6 +88,17 @@ return [
         'driver' => env('KITAQ_REALTIME', 'polling'),
         'monitor_poll_sec' => (int) env('KITAQ_MONITOR_POLL_SEC', 4),
         'monitor_cache_sec' => 2,                                     // ringankan beban saat banyak pengawas membuka monitoring
+    ],
+
+    /*
+    | Persistensi jawaban & koneksi (lihat docs/PERSISTENSI.md).
+    | answer_grace_sec: setelah waktu habis, server masih menerima jawaban yang "sedang di jalan" dari HP
+    |   bersinyal lemah selama N detik sebelum mengumpulkan otomatis. Soal baru tidak bisa dibuka lagi.
+    | Koneksi database persisten diatur di config/database.php lewat DB_PERSISTENT.
+    */
+    'persistence' => [
+        'answer_grace_sec' => max(0, min(180, (int) env('KITAQ_ANSWER_GRACE_SEC', 45))),
+        'max_submit_answers' => 300,                                  // jawaban tertunda yang ikut terkirim bersama "Kumpulkan"
     ],
 
     /*

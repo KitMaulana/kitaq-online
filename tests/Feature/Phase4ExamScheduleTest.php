@@ -54,7 +54,8 @@ it('scheduler membuka dan menutup jadwal otomatis serta mengumpulkan peserta akt
     expect($s->fresh()->status)->toBe('open');
 
     $attempt = startedAttempt($this, $s->fresh());
-    $s->fresh()->forceFill(['closes_at' => now()->subSecond()])->save();
+    // Ditutup setelah masa tenggang jawaban (docs/PERSISTENSI.md).
+    $s->fresh()->forceFill(['closes_at' => now()->subSeconds(\App\Models\ExamAttempt::answerGraceSeconds() + 1)])->save();
     $this->artisan('kitaq:tick')->assertSuccessful();
     expect($s->fresh()->status)->toBe('closed')->and($attempt->fresh()->status)->toBe('submitted');
 });

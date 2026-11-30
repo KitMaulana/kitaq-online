@@ -29,7 +29,8 @@ class ScheduleService
                 $this->open($s, null, true);
                 $opened++;
             });
-        ExamSchedule::query()->whereIn('status', ['scheduled', 'open'])->where('closes_at', '<=', now())
+        // Tutup otomatis setelah masa tenggang jawaban (deadline peserta dibatasi closes_at).
+        ExamSchedule::query()->whereIn('status', ['scheduled', 'open'])->where('closes_at', '<=', now()->subSeconds(ExamAttempt::answerGraceSeconds()))
             ->each(function (ExamSchedule $s) use (&$closed) {
                 $this->close($s, null, true);
                 $closed++;

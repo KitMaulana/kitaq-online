@@ -100,7 +100,7 @@ Cocok bila **document root tidak bisa diarahkan ke `public/`** (mis. subdomain `
    git clone https://github.com/<akun>/kitaq-online.git .
    ```
    Alternatif tanpa terminal: hPanel → Advanced → **Git** → isi URL repositori, branch `main`, folder `kitaq` → Create → Deploy.
-4. **`.env`**: `cp .env.example .env`, lalu isi `APP_URL=https://<subdomain>`, `APP_ENV=production`, `APP_DEBUG=false`, `DB_HOST=localhost`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `SESSION_SECURE_COOKIE=true`.
+4. **`.env`**: `cp .env.example .env`, lalu isi `APP_URL=https://<subdomain>`, `APP_ENV=production`, `APP_DEBUG=false`, `DB_HOST=localhost`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_PERSISTENT=true` (koneksi persisten — `docs/PERSISTENSI.md`), `SESSION_SECURE_COOKIE=true`.
 5. **Pasang**: `bash scripts/deploy-hostinger.sh` (composer install produksi, `key:generate`, `migrate --force`, `optimize`).
    Pertama kali saja: `php artisan db:seed --class=SuperAdminSeeder --force`.
 6. **Cron** (hPanel → Advanced → Cron Jobs, tiap menit):

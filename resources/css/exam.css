@@ -15,6 +15,7 @@
 .kq-top { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 6px; }
 #kq-save { display: block; font-size: 12px; font-weight: 600; color: var(--success); }
 #kq-save[data-status="offline"], #kq-save[data-status="retrying"] { color: var(--warning); }
+#kq-save[data-status="nostorage"] { color: var(--accent); }
 .kq-timer { padding: 6px 12px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-variant-numeric: tabular-nums; }
 .kq-timer.low { background: var(--accent-soft); color: var(--accent); }
 .kq-bar { grid-column: 1 / -1; height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }

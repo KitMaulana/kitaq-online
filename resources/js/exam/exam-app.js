@@ -27,7 +27,13 @@ const REASONS = {
   browser_too_old: 'Browser terlalu lama. Perbarui browser lalu coba lagi.',
 };
 
-const state = { no: C.startNo || 1, total: C.total, q: null, remaining: C.remainingSec, cleanupCanvas: [], cache: new Map(), status: 'active', started: false, font: 0 };
+/* ---------- Posisi soal terakhir (persisten di HP; server juga menyimpan last_no lewat heartbeat) ---------- */
+const POS_KEY = `kitaq:pos:${C.attemptId}`;
+function savedPos() { try { const n = parseInt(localStorage.getItem(POS_KEY) || '0', 10); return n >= 1 && n <= C.total ? n : 0; } catch (e) { return 0; } }
+function savePos(no) { try { localStorage.setItem(POS_KEY, String(no)); } catch (e) { /* abaikan */ } }
+function clearPos() { try { localStorage.removeItem(POS_KEY); } catch (e) { /* abaikan */ } }
+
+const state = { no: savedPos() || C.startNo || 1, total: C.total, q: null, remaining: C.remainingSec, cleanupCanvas: [], cache: new Map(), status: 'active', started: false, font: 0 };
 
 /* ---------- Simpan jawaban ---------- */
 const sync = new AnswerSync({
@@ -36,7 +42,7 @@ const sync = new AnswerSync({
   csrf: C.csrf,
   onStatus: (s) => {
     const el = $('#kq-save');
-    const txt = { saved: 'Tersimpan', saving: 'Menyimpan…', retrying: 'Mencoba lagi…', offline: 'Offline — jawaban aman di HP', locked: 'Ujian terkunci' }[s] || s;
+    const txt = { saved: 'Tersimpan', saving: 'Menyimpan…', retrying: 'Mencoba lagi…', offline: 'Offline — jawaban aman di HP', locked: 'Ujian terkunci', nostorage: 'Memori HP penuh — jangan tutup halaman' }[s] || s;
     el.textContent = txt;
     el.dataset.status = s;
   },
@@ -59,6 +65,8 @@ const shield = createShield({
   endpoints: { events: C.endpoints.events, heartbeat: C.endpoints.heartbeat },
   root: '#kq-exam',
   lang: 'id',
+  // Dilaporkan ke server tiap heartbeat → monitoring pengawas & lanjut di soal terakhir.
+  heartbeatExtra: () => ({ pending_answers: sync.pendingCount(), current_no: state.no }),
   shield: C.shield,
   ui: {
     onState: renderState,
@@ -101,8 +109,14 @@ $('#kq-start').addEventListener('click', async () => {
   $('#kq-exam').hidden = false;
   loadQuestion(state.no);
   setInterval(tickTimer, 1000);
+  sync.requestPersist();
   sync.flush();
+  if (!sync.storageOk) toast('Memori browser tidak bisa dipakai. Jawaban tetap terkirim, tetapi jangan menutup halaman ujian.', 8000);
 });
+
+// Halaman disembunyikan / ditutup → kirim sisa jawaban dengan keepalive (tetap di HP juga untuk dikirim ulang).
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync.beacon(); });
+window.addEventListener('pagehide', () => sync.beacon());
 
 $('[data-kq-blocker="fullscreen"] button')?.addEventListener('click', () => shield.reenterFullscreen());
 $('[data-kq-goto-token]')?.addEventListener('click', () => { shield.stop(); location.href = C.endpoints.token; });
@@ -123,7 +137,7 @@ async function loadQuestion(no) {
   try {
     const q = await fetchQuestion(no);
     if (!q) return;
-    state.q = withLocal(q); state.no = q.no;
+    state.q = withLocal(q); state.no = q.no; savePos(q.no);
     renderQuestion(state.q);
     window.scrollTo(0, 0);
     // Prefetch 1 soal berikutnya (diizinkan spesifikasi 5.7).
@@ -343,22 +357,43 @@ state.startedAt = performance.now();
 $('#kq-submit-cancel').addEventListener('click', () => { $('#kq-submit-modal').hidden = true; });
 $('#kq-submit-ok').addEventListener('click', () => submit(false));
 
+/**
+ * Kumpulkan. Jawaban yang masih tertahan di HP IKUT dikirim dalam permintaan yang sama dan disimpan server
+ * sebelum dinilai — kumpul tidak pernah meninggalkan jawaban (docs/PERSISTENSI.md).
+ * forced = waktu habis / perintah pengawas: bila sinyal hilang, terus dicoba ulang sampai terkirim
+ * (server menunggu masa tenggang sebelum mengumpulkan otomatis).
+ */
 async function submit(forced) {
   if (submit.busy) return;
   submit.busy = true;
   $('#kq-submit-ok').disabled = true;
-  await sync.flush();
+  if (forced) keyboard.hide();
+  await sync.flush(); // kirim yang bisa lebih dulu; sisanya ikut bersama permintaan kumpul
   try {
-    const res = await fetch(C.endpoints.submit, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': C.csrf, Accept: 'application/json' } });
+    const res = await fetch(C.endpoints.submit, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-CSRF-TOKEN': C.csrf, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: sync.entries() }),
+    });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok && !forced && res.status !== 423) {
-      toast(data.message || 'Gagal mengumpulkan. Coba lagi.');
-      submit.busy = false; $('#kq-submit-ok').disabled = false; $('#kq-submit-modal').hidden = true;
-      return;
+    if (!res.ok && res.status !== 423) {
+      if (forced && res.status >= 500) throw new Error('HTTP ' + res.status); // server sibuk → coba ulang
+      if (!forced) {
+        toast(data.message || 'Gagal mengumpulkan. Coba lagi.');
+        submit.busy = false; $('#kq-submit-ok').disabled = false; $('#kq-submit-modal').hidden = true;
+        return;
+      }
     }
+    if (res.ok) { sync.clear(); clearPos(); }
     shield.stop();
     location.href = data.redirect || C.endpoints.result;
   } catch (e) {
+    if (forced) {
+      toast(`Waktu habis. Menunggu sinyal untuk mengirim ${sync.pendingCount() || 'semua'} jawaban… jangan tutup halaman.`, 5000);
+      setTimeout(() => { submit.busy = false; submit(true); }, 4000);
+      return;
+    }
     toast('Koneksi terputus. Jawaban aman di HP; coba kumpulkan lagi saat online.');
     submit.busy = false; $('#kq-submit-ok').disabled = false;
   }
@@ -396,7 +431,8 @@ function renderState(s) {
     if (state.started && state.q) loadQuestion(state.no);
     toast('Ujian dibuka kembali oleh pengawas.');
   }
-  if (s.status === 'done') { shield.stop(); location.href = C.endpoints.result; }
+  if (s.status === 'time_up') submit(true); // masa tenggang: kumpulkan sekarang beserta jawaban tertunda
+  if (s.status === 'done') { sync.clear(); clearPos(); shield.stop(); location.href = C.endpoints.result; }
   if (s.status === 'session_expired') location.href = C.endpoints.login;
 }
 $('[data-kq-overlay="warn"] button')?.addEventListener('click', (e) => { e.target.closest('[data-kq-overlay]').hidden = true; });

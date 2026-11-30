@@ -105,7 +105,8 @@ class ExamController extends Controller
         $config = [
             'attemptId' => $attempt->id,
             'csrf' => csrf_token(),
-            'startNo' => 1,
+            // Lanjut di soal terakhir yang dibuka (heartbeat menyimpan last_no) — berguna setelah HP restart/ganti HP.
+            'startNo' => max(1, min((int) ($attempt->last_no ?? 1), max(1, $attempt->questionCount()))),
             'total' => $attempt->questionCount(),
             'answered' => $answered,
             'remainingSec' => $attempt->remainingSeconds(),

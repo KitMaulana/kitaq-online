@@ -21,6 +21,14 @@ class Health extends Component
         $checks[] = ['Antrean (jobs)', $q < 50, "{$q} menunggu · " . SystemHealth::failedJobs() . ' gagal'];
         $api = SystemHealth::avgApiMs();
         $checks[] = ['Respons API ujian', $api === null || $api < 800, $api !== null ? fmt_num($api) . ' ms rata-rata (5 menit, sampel)' : 'Belum ada data'];
+        $persistent = SystemHealth::dbPersistent();
+        [$used, $limit] = SystemHealth::dbConnections();
+        $connText = $used !== null && $limit ? " · {$used} dari {$limit} koneksi terpakai" : '';
+        $checks[] = ['Koneksi database persisten', $persistent, ($persistent ? 'Aktif — koneksi MySQL dipakai ulang antar-request' : 'Nonaktif — set DB_PERSISTENT=true di .env server (docs/PERSISTENSI.md)') . $connText];
+        if ($used !== null && $limit) {
+            $checks[] = ['Batas koneksi database', $used < $limit * 0.8, "{$used}/{$limit} (peringatan bila ≥ 80%)"];
+        }
+        $checks[] = ['Masa tenggang jawaban', true, ExamAttempt::answerGraceSeconds() . ' dtk setelah waktu habis (KITAQ_ANSWER_GRACE_SEC)'];
         $checks[] = ['Versi PHP', version_compare(PHP_VERSION, '8.2.0', '>='), PHP_VERSION . (version_compare(PHP_VERSION, '8.3.0', '<') ? ' — disarankan 8.3/8.4 bila tersedia' : '')];
         $checks[] = ['OPcache', (bool) (function_exists('opcache_get_status') && @opcache_get_status(false)), function_exists('opcache_get_status') ? 'Periksa di panel hosting' : 'Tidak terpasang'];
         $checks[] = ['APP_DEBUG mati', ! config('app.debug'), config('app.debug') ? 'Matikan di produksi (APP_DEBUG=false)' : 'OK'];

@@ -22,7 +22,7 @@
                 <button type="button" x-show="schedule.status === 'open'" x-on:click="bulk = { action: 'pause', label: 'Jeda semua peserta?' }"><x-ui.icon name="pause" />Jeda semua</button>
                 <button type="button" x-show="schedule.status === 'paused'" x-on:click="bulk = { action: 'resume', label: 'Lanjutkan ujian semua peserta?' }"><x-ui.icon name="play" />Lanjutkan</button>
                 <button type="button" x-on:click="bulk = { action: 'extend', label: 'Perpanjang jadwal & semua peserta aktif?' }"><x-ui.icon name="clock" />Perpanjang semua</button>
-                <hr><button type="button" class="danger" x-on:click="bulk = { action: 'close', label: 'Tutup paksa? Semua peserta yang masih mengerjakan dikumpulkan sekarang.' }"><x-ui.icon name="x" />Tutup paksa</button>
+                <hr><button type="button" class="danger" x-on:click="bulk = { action: 'close', label: 'Tutup paksa? Semua peserta yang masih mengerjakan dikumpulkan sekarang.' + (summary.pending_students ? ' PERHATIAN: ' + summary.pending_students + ' siswa masih punya ' + summary.pending_answers + ' jawaban yang belum terkirim dari HP — tunggu sampai terkirim agar tidak hilang.' : '') }"><x-ui.icon name="x" />Tutup paksa</button>
             </x-ui.dropdown>
             <x-ui.button variant="secondary" icon="file" :href="route('admin.minutes.show', $schedule)">Berita acara</x-ui.button>
         </x-slot:actions>
@@ -52,6 +52,7 @@
                             <b class="tabular" x-text="c.status === 'submitted' ? (c.score !== null ? 'Nilai ' + Math.round(c.score) : 'Selesai') : mmss(c.remaining)"></b></div>
                         <div class="prog"><div class="progress"><i :style="'width:' + (c.total ? c.answered / c.total * 100 : 0) + '%'"></i></div></div>
                         <div class="row"><span><span x-text="c.answered"></span>/<span x-text="c.total"></span> soal</span><span><span x-text="c.warnings"></span> pelanggaran</span></div>
+                        <p class="text-xs mt-1" style="color:var(--warning)" x-show="c.pending > 0" x-text="c.pending + ' jawaban belum terkirim dari HP'" title="Jawaban tersimpan aman di HP siswa dan akan terkirim otomatis saat sinyal kembali."></p>
                         <div class="row" x-show="c.device" style="margin-top:6px"><span class="truncate" x-text="c.device"></span></div>
                         <div class="row" x-show="c.ip" style="margin-top:2px"><span class="tabular" x-text="c.ip"></span><span x-text="c.last_seen !== null ? c.last_seen + ' dtk lalu' : ''"></span></div>
                         <p class="text-xs mt-2" style="color:var(--accent)" x-show="c.lock_reason" x-text="c.lock_reason"></p>
@@ -110,9 +111,9 @@
                             <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="check" x-model="resetWarnings"> Reset hitungan peringatan ke 0</label>
                             <p class="muted text-xs">Periksa HP siswa dulu: tutup aplikasi lain, matikan ekstensi/terjemahan.</p>
                         </div></template>
-                        <template x-if="act.type === 'reset-login'"><p class="text-sm">Sesi & perangkat siswa saat ini dilepas. Siswa login lagi di perangkat baru lalu memasukkan <b>token</b>. Jawaban tetap aman.</p></template>
+                        <template x-if="act.type === 'reset-login'"><div class="space-y-2"><p class="text-sm">Sesi & perangkat siswa saat ini dilepas. Siswa login lagi di perangkat baru lalu memasukkan <b>token</b>, dan melanjutkan dari soal terakhir. Jawaban yang sudah terkirim tetap aman.</p><p class="text-sm" style="color:var(--warning)" x-show="act.card.pending > 0" x-text="'Perhatian: ' + act.card.pending + ' jawaban siswa ini masih tertahan di HP (belum terkirim). Minta siswa tetap online beberapa saat agar terkirim dulu.'"></p></div></template>
                         <template x-if="act.type === 'extend'"><div class="field"><label for="m-min">Tambahan waktu (menit)</label><input id="m-min" type="number" min="1" max="240" class="input" x-model.number="minutes"></div></template>
-                        <template x-if="act.type === 'force-submit'"><p class="text-sm">Jawaban siswa dikumpulkan sekarang dan dinilai. Tindakan ini tidak bisa dibatalkan.</p></template>
+                        <template x-if="act.type === 'force-submit'"><div class="space-y-2"><p class="text-sm">Jawaban siswa dikumpulkan sekarang dan dinilai. Tindakan ini tidak bisa dibatalkan.</p><p class="text-sm" style="color:var(--warning)" x-show="act.card.pending > 0" x-text="'Perhatian: ' + act.card.pending + ' jawaban siswa ini masih tertahan di HP (belum terkirim). Minta siswa tetap online beberapa saat agar terkirim dulu.'"></p></div></template>
                         <template x-if="act.type === 'message'"><div class="field"><label for="m-msg">Pesan (muncul sebagai notifikasi di HP siswa)</label><input id="m-msg" class="input" maxlength="200" x-model="message" placeholder="Mis. Fokus ke soal, waktu tinggal 10 menit"></div></template>
                     </div>
                     <div class="modal-foot">

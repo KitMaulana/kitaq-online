@@ -86,6 +86,41 @@ final class SystemHealth
         });
     }
 
+    /** Koneksi database persisten aktif? (DB_PERSISTENT, docs/PERSISTENSI.md) */
+    public static function dbPersistent(): bool
+    {
+        $conn = (string) config('database.default');
+        $opts = (array) config("database.connections.{$conn}.options", []);
+
+        return (bool) ($opts[\PDO::ATTR_PERSISTENT] ?? false);
+    }
+
+    /**
+     * Pemakaian koneksi MySQL/MariaDB: [terhubung, batas] — batas = max_user_connections (per akun hosting)
+     * bila diatur, selain itu max_connections. Null bila hosting tidak mengizinkan membacanya.
+     * @return array{0:?int,1:?int}
+     */
+    public static function dbConnections(): array
+    {
+        try {
+            if (! in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                return [null, null];
+            }
+            $row = DB::selectOne('SELECT @@max_user_connections AS u, @@max_connections AS m');
+            $limit = $row ? ((int) $row->u ?: (int) $row->m) : null;
+            $used = null;
+            try {
+                $st = DB::selectOne("SHOW STATUS LIKE 'Threads_connected'");
+                $used = $st ? (int) ($st->Value ?? $st->value ?? 0) : null;
+            } catch (\Throwable $e) {
+            }
+
+            return [$used, $limit ?: null];
+        } catch (\Throwable $e) {
+            return [null, null];
+        }
+    }
+
     /** Ukuran database dalam byte (MySQL/MariaDB; SQLite = ukuran berkas). */
     public static function databaseSize(): ?int
     {

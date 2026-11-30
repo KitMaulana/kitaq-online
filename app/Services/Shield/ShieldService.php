@@ -115,7 +115,7 @@ class ShieldService
     }
 
     /**
-     * @param array<string,mixed> $p  instance_id, nonce, visible, focused, fullscreen, vw, vh, sw, sh, online, blockers[], pending_events
+     * @param array<string,mixed> $p  instance_id, nonce, visible, focused, fullscreen, vw, vh, sw, sh, online, blockers[], pending_events, pending_answers, current_no
      * @return array<string,mixed>
      */
     public function heartbeat(ExamAttempt $attempt, array $p, Request $request): array
@@ -148,12 +148,23 @@ class ShieldService
         }
 
         $nonce = Str::random(24);
-        $attempt->forceFill([
+        $fill = [
             'heartbeat_nonce' => $nonce,
             'last_heartbeat_at' => now(),
             'gap_reported_at' => null,
             'ip_address' => $request->ip(),
-        ])->save();
+        ];
+        // Persistensi (docs/PERSISTENSI.md): jawaban yang masih tertahan di HP & posisi soal terakhir.
+        if (isset($p['pending_answers'])) {
+            $fill['pending_answers'] = max(0, min(65535, (int) $p['pending_answers']));
+        }
+        if (isset($p['current_no'])) {
+            $no = (int) $p['current_no'];
+            if ($no >= 1 && $no <= $attempt->questionCount()) {
+                $fill['last_no'] = $no;
+            }
+        }
+        $attempt->forceFill($fill)->save();
         AttemptInstance::query()->where('exam_attempt_id', $attempt->id)->where('instance_id', $instanceId)
             ->update(['last_seen_at' => now(), 'ip' => $request->ip()]);
 

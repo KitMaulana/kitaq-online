@@ -133,6 +133,24 @@ class ExamAttempt extends Model
         return max(0, (int) floor(now()->diffInSeconds($this->deadline_at, false)));
     }
 
+    /** Detik tenggang setelah waktu habis untuk jawaban yang masih di jalan (config kitaq.persistence). */
+    public static function answerGraceSeconds(): int
+    {
+        return (int) config('kitaq.persistence.answer_grace_sec', 45);
+    }
+
+    /** Waktu sudah habis (soal baru tidak boleh dibuka), terlepas dari masa tenggang. */
+    public function timeIsUp(): bool
+    {
+        return $this->deadline_at !== null && $this->deadline_at->isPast();
+    }
+
+    /** Masa tenggang jawaban juga sudah lewat → saatnya dikumpulkan otomatis. */
+    public function graceIsOver(): bool
+    {
+        return $this->deadline_at !== null && $this->deadline_at->copy()->addSeconds(self::answerGraceSeconds())->isPast();
+    }
+
     public function questionCount(): int
     {
         return count($this->question_order ?? []);
