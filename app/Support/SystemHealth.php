@@ -96,8 +96,8 @@ final class SystemHealth
     }
 
     /**
-     * Pemakaian koneksi MySQL/MariaDB: [terhubung, batas] — batas = max_user_connections (per akun hosting)
-     * bila diatur, selain itu max_connections. Null bila hosting tidak mengizinkan membacanya.
+     * Pemakaian koneksi MySQL/MariaDB: [terhubung, batas]. Bila max_user_connections (batas per akun hosting) diatur → koneksi akun ini saja;
+     * bila tidak → Threads_connected vs max_connections (server lokal). Null bila hosting tidak mengizinkan membacanya.
      * @return array{0:?int,1:?int}
      */
     public static function dbConnections(): array
@@ -107,13 +107,21 @@ final class SystemHealth
                 return [null, null];
             }
             $row = DB::selectOne('SELECT @@max_user_connections AS u, @@max_connections AS m');
-            $limit = $row ? ((int) $row->u ?: (int) $row->m) : null;
+            $perUser = $row ? (int) $row->u : 0;
             $used = null;
             try {
-                $st = DB::selectOne("SHOW STATUS LIKE 'Threads_connected'");
-                $used = $st ? (int) ($st->Value ?? $st->value ?? 0) : null;
+                if ($perUser > 0) {
+                    // Batas per akun hosting: hitung HANYA koneksi akun ini. SHOW PROCESSLIST tanpa hak PROCESS
+                    // (shared hosting) hanya memuat thread milik akun sendiri. Threads_connected = seluruh server
+                    // (dipakai banyak akun), jadi tidak boleh dibandingkan dengan batas per akun.
+                    $used = count(DB::select('SHOW PROCESSLIST'));
+                } else {
+                    $st = DB::selectOne("SHOW STATUS LIKE 'Threads_connected'");
+                    $used = $st ? (int) ($st->Value ?? $st->value ?? 0) : null;
+                }
             } catch (\Throwable $e) {
             }
+            $limit = $perUser > 0 ? $perUser : ($row ? (int) $row->m : 0);
 
             return [$used, $limit ?: null];
         } catch (\Throwable $e) {

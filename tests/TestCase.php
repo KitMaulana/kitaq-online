@@ -9,6 +9,27 @@ abstract class TestCase extends BaseTestCase
     /** UA default: Chrome Android (browser yang diizinkan gerbang browser). */
     public const UA_CHROME_ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
+    /**
+     * PENGAMAN: test memakai RefreshDatabase (migrate:fresh). Bila konfigurasi ter-cache
+     * (`php artisan optimize` / `config:cache`), pengaturan phpunit.xml diabaikan dan test akan MENGHAPUS
+     * database sungguhan. Hentikan segera sebelum ada query.
+     */
+    public function createApplication()
+    {
+        $app = parent::createApplication();
+
+        $conn = (string) $app['config']->get('database.default');
+        $db = (string) $app['config']->get("database.connections.{$conn}.database");
+        if ($app->configurationIsCached() || $conn !== 'sqlite' || $db !== ':memory:') {
+            throw new \RuntimeException(
+                "Test dihentikan demi keamanan data: koneksi '{$conn}' / '{$db}' bukan SQLite :memory:. "
+                . 'Jalankan `php artisan optimize:clear` (konfigurasi ter-cache mengabaikan phpunit.xml) lalu ulangi.'
+            );
+        }
+
+        return $app;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
