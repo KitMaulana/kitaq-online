@@ -14,7 +14,7 @@ return [
 
     'name' => 'KITAQ ONLINE',
     'full_name' => 'KITA Assessment & Question — Online',
-    'version' => env('KITAQ_VERSION', '1.1.0'),
+    'version' => env('KITAQ_VERSION', '1.2.0'),
     'vendor' => 'CiptaKita.id',
     'vendor_tagline' => 'Solusi Digitalmu, dari kita!',
     'vendor_url' => 'https://ciptakita.id',

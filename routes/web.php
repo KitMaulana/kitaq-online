@@ -69,6 +69,9 @@ Route::middleware(['auth:student', 'student.session', 'signed'])
 
 /* ---------- API monitoring pengawas (polling 4 dtk) ---------- */
 Route::prefix('api/monitor')->middleware(['security.headers:app', 'auth:web', 'staff', 'throttle:monitor-api'])->group(function () {
+    // Pusat Pantau: semua peserta dari semua sesi + aksi massal per siswa.
+    Route::get('/semua', [MonitorController::class, 'center'])->name('api.monitor.center');
+    Route::post('/massal/{action}', [MonitorController::class, 'bulk'])->whereIn('action', ['unlock', 'message', 'extend'])->name('api.monitor.bulk');
     Route::get('/{schedule}', [MonitorController::class, 'show'])->whereNumber('schedule')->name('api.monitor.show');
     Route::post('/{schedule}/jadwal/{action}', [MonitorController::class, 'scheduleAction'])->name('api.monitor.schedule-action');
     Route::get('/attempts/{attempt}/detail', [MonitorController::class, 'detail'])->name('api.monitor.detail');

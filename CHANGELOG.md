@@ -1,5 +1,13 @@
 # Changelog — KITAQ ONLINE Starter Kit (CiptaKita.id)
 
+## 1.2.0 — 2026-12-01 (Pusat Pantau)
+- **Monitoring Live = Pusat Pantau**: semua peserta dari semua sesi dalam satu layar (kartu atau tabel), sesi berlangsung + hari ini.
+- **Perlu tindakan**: daftar siswa terkunci di paling atas dengan tombol Buka langsung dan **Buka semua**; alasan cepat sekali klik.
+- **Filter & urutan**: status, sesi, kelas, cari nama/NISN/ujian, ada pelanggaran, jawaban tertunda; diingat browser.
+- **Aksi massal**: buka kunci, kirim pesan, tambah waktu untuk banyak siswa sekaligus (lintas sesi).
+- **Notifikasi**: riwayat + jumlah belum dibaca, alarm suara, notifikasi browser, judul tab berkedip; feed pelanggaran gabungan dengan filter.
+- Detail per kelas tetap tersedia dari daftar sesi.
+
 ## 1.1.0 — 2026-11-30 (persistensi)
 - **Kumpul aman**: jawaban yang masih tertahan di HP ikut terkirim bersama "Kumpulkan" dan disimpan sebelum dinilai; saat waktu habis tanpa sinyal, HP terus mencoba mengumpulkan.
 - **Masa tenggang waktu habis** (`KITAQ_ANSWER_GRACE_SEC`, default 45 dtk): jawaban yang sedang di jalan tetap diterima; auto-submit & tutup jadwal menunggu tenggang.

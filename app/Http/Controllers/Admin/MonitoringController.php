@@ -4,23 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ExamSchedule;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Halaman Monitoring Live (data dari polling /api/monitor/{schedule}). */
+/**
+ * Monitoring Live.
+ * - index: Pusat Pantau — semua peserta dari semua sesi (data dari polling /api/monitor/semua).
+ * - show : detail satu sesi/kelas (data dari polling /api/monitor/{schedule}).
+ */
 class MonitoringController extends Controller
 {
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request): View
     {
-        $schedules = ExamSchedule::query()->visibleTo($request->user())->with(['exam.subject', 'classroom'])
-            ->where(fn ($q) => $q->whereIn('status', ['open', 'paused'])->orWhereDate('date', today()))
-            ->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'paused' THEN 1 WHEN 'scheduled' THEN 2 ELSE 3 END")->orderBy('opens_at')->get();
-        if ($schedules->count() === 1) {
-            return redirect()->route('admin.monitoring.show', $schedules->first());
-        }
-
-        return view('admin.monitoring-index', ['schedules' => $schedules]);
+        return view('admin.monitoring-center');
     }
 
     public function show(Request $request, ExamSchedule $schedule): View

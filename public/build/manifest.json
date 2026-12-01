@@ -528,7 +528,7 @@
     "src": "node_modules/katex/dist/fonts/KaTeX_Typewriter-Regular.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-amrlskd6.js",
+    "file": "assets/app-beTuHNOq.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -536,7 +536,7 @@
       "_katex-uLN8M5ZI.js"
     ],
     "css": [
-      "assets/app-8dMV0dtK.css"
+      "assets/app-Di88WEdm.css"
     ],
     "assets": [
       "assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2",
@@ -817,7 +817,7 @@
     ]
   },
   "resources/js/student/student.js": {
-    "file": "assets/student-C-RVyGgU.js",
+    "file": "assets/student-C9avQ6AQ.js",
     "name": "student",
     "src": "resources/js/student/student.js",
     "isEntry": true,
@@ -825,7 +825,7 @@
       "_kitaq-keyboard-wShMvOj-.js"
     ],
     "css": [
-      "assets/student-Dc82rQP9.css"
+      "assets/student-DQhIpm60.css"
     ],
     "assets": [
       "assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2",
