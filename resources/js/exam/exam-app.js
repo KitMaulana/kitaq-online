@@ -162,6 +162,39 @@ function setAnswer(q, answer) {
   sync.set(q.id, q.answer, q.flagged);
 }
 
+/* ---------- Perbesar gambar (soal hitungan/rumus yang detail) ---------- */
+const zoom = { scale: 1 };
+function openZoom(src) {
+  const ov = $('#kq-zoom');
+  if (!ov || !src) return;
+  keyboard.hide();
+  zoom.scale = 1;
+  $('#kq-zoom-img').src = src;
+  applyZoom();
+  ov.hidden = false;
+}
+function applyZoom() {
+  $('#kq-zoom-img').style.width = (zoom.scale * 100) + '%';
+  $('#kq-zoom-level').textContent = Math.round(zoom.scale * 100) + '%';
+}
+$('#kq-zoom-in')?.addEventListener('click', () => { zoom.scale = Math.min(4, zoom.scale + 0.5); applyZoom(); });
+$('#kq-zoom-out')?.addEventListener('click', () => { zoom.scale = Math.max(1, zoom.scale - 0.5); applyZoom(); });
+$('#kq-zoom-close')?.addEventListener('click', () => { $('#kq-zoom').hidden = true; $('#kq-zoom-img').removeAttribute('src'); });
+/** Tombol kecil "Perbesar" — tidak memilih opsi saat diketuk. */
+function zoomButton(src, inside = false) {
+  // Di dalam tombol opsi pakai <span role=button> (tombol bersarang tidak valid).
+  const b = document.createElement(inside ? 'span' : 'button');
+  if (inside) b.setAttribute('role', 'button'); else b.type = 'button';
+  b.className = 'kq-zoom-btn'; b.textContent = '🔍 Perbesar';
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openZoom(src); });
+  return b;
+}
+function attachZoom(img, src) {
+  const next = img.nextElementSibling;
+  if (next && next.classList.contains('kq-zoom-btn')) next.remove();
+  if (src) img.insertAdjacentElement('afterend', zoomButton(src));
+}
+
 function renderQuestion(q) {
   state.cleanupCanvas.forEach((f) => f()); state.cleanupCanvas = [];
   keyboard.hide();
@@ -190,10 +223,12 @@ function renderQuestion(q) {
   if (q.stimulus) putText($('#kq-stimulus-text'), q.stimulus, q.stimulus_html);
   $('#kq-stimulus-img').hidden = !q.stimulus_image;
   if (q.stimulus_image) $('#kq-stimulus-img').src = q.stimulus_image;
+  attachZoom($('#kq-stimulus-img'), q.stimulus_image);
 
   putText($('#kq-qtext'), q.text, q.html);
   $('#kq-qimg').hidden = !q.image;
   if (q.image) $('#kq-qimg').src = q.image;
+  attachZoom($('#kq-qimg'), q.image);
   renderAudio(q);
 
   const optButton = (o, selected, role, onTap) => {
@@ -204,7 +239,7 @@ function renderQuestion(q) {
     const t = document.createElement('span'); t.className = 't';
     b.append(k, t);
     putText(t, o.text, o.html);
-    if (o.image) { const img = document.createElement('img'); img.src = o.image; img.alt = ''; t.appendChild(img); }
+    if (o.image) { const img = document.createElement('img'); img.src = o.image; img.alt = ''; t.appendChild(img); t.appendChild(zoomButton(o.image, true)); }
     b.classList.toggle('sel', selected); b.setAttribute('aria-checked', String(selected));
     b.addEventListener('click', onTap);
     return b;
@@ -247,7 +282,7 @@ function renderQuestion(q) {
       const k = document.createElement('b'); k.textContent = r.label + '. ';
       const t = document.createElement('span'); putText(t, r.text, r.html);
       d.append(k, t);
-      if (r.image) { const img = document.createElement('img'); img.src = r.image; img.alt = ''; d.appendChild(img); }
+      if (r.image) { const img = document.createElement('img'); img.src = r.image; img.alt = ''; d.appendChild(img); d.appendChild(zoomButton(r.image, d.tagName === 'BUTTON')); }
       legend.appendChild(d);
     });
     opts.appendChild(legend);

@@ -84,6 +84,17 @@
     </nav>
 </main>
 
+{{-- Perbesar gambar soal/opsi (di bawah lapisan watermark agar tetap ber-watermark) --}}
+<div id="kq-zoom" class="kq-zoom" hidden data-kq>
+    <div class="kq-zoom-stage"><img id="kq-zoom-img" alt="Gambar diperbesar"></div>
+    <div class="kq-zoom-bar">
+        <button id="kq-zoom-out" type="button" aria-label="Perkecil">−</button>
+        <span id="kq-zoom-level">100%</span>
+        <button id="kq-zoom-in" type="button" aria-label="Perbesar">+</button>
+        <button id="kq-zoom-close" type="button" class="kq-btn-primary">Tutup</button>
+    </div>
+</div>
+
 {{-- Tirai privasi: menutup soal saat layar ujian tidak aktif (resources/js/exam/curtain.js) --}}
 <div id="kq-curtain" class="kq-curtain" hidden aria-hidden="true" data-kq>
     <div><b>Kembali ke halaman ujian</b><p>Soal disembunyikan selama layar ujian tidak aktif.</p></div>

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('role:super_admin|operator|guru')->group(function () {
     Route::get('/bank-soal', Admin\QuestionBanks::class)->name('banks');
     Route::get('/bank-soal/{bank}', Admin\BankDetail::class)->name('banks.show');
+    Route::get('/bank-soal/{bank}/soal-gambar', Admin\QuickImageQuestions::class)->name('banks.quick-images');
     Route::get('/bank-soal/{bank}/soal/{question?}', Admin\QuestionEditor::class)->name('banks.question');
 });
 

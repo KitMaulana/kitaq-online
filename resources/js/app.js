@@ -11,6 +11,7 @@ import { registerCharts } from './admin/charts.js';
 import { registerEditor } from './admin/editor.js';
 import { registerMonitoring } from './admin/monitoring.js';
 import { registerTokenRing } from './admin/token-ring.js';
+import { registerImagePaste } from './admin/image-paste.js';
 
 registerTheme(Alpine);
 registerToast(Alpine);
@@ -19,6 +20,7 @@ registerCharts(Alpine);
 registerEditor(Alpine);
 registerMonitoring(Alpine);
 registerTokenRing(Alpine);
+registerImagePaste(Alpine);
 
 // Sidebar: lipat (desktop) / drawer (HP). Pilihan lipat disimpan per browser.
 Alpine.data('appShell', () => ({

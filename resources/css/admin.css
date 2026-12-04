@@ -342,3 +342,16 @@ td .who{display:flex;align-items:center;gap:12px}td .who b{display:block;font-we
 .pp-reasons{display:flex;gap:6px;flex-wrap:wrap}
 .pp-reasons button{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:99px;padding:5px 10px;font-size:12px;cursor:pointer}
 .pp-reasons button:hover{border-color:var(--info)}
+
+/* Tempel / seret gambar ke slot (resources/js/admin/image-paste.js) */
+.paste-over{outline:2px dashed var(--info) !important;outline-offset:2px;background:color-mix(in srgb,var(--info) 8%,transparent)}
+
+/* Soal Gambar Cepat */
+.qi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:14px 16px 18px}
+.qi-card{border:1px solid var(--border);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;overflow:hidden;border-left:4px solid var(--warning)}
+.qi-card.done{border-left-color:var(--success)}
+.qi-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);min-width:0}.qi-head .truncate{min-width:0;flex:1}
+.qi-img{display:block;background:#fff;padding:6px}.qi-img img{display:block;width:100%;max-height:260px;object-fit:contain}
+.qi-keys{display:flex;align-items:center;gap:6px;padding:10px;border-top:1px solid var(--border)}
+.qi-keys button{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:800;cursor:pointer}
+.qi-keys button.on{background:var(--success);border-color:var(--success);color:#fff}

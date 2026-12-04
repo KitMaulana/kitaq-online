@@ -119,3 +119,14 @@ html.kq-kb-open .kq-nav { display: none; }
 .kq-large .kq-qtext, .kq-large .kq-opt, .kq-large .kq-bs-text { font-size: 20px; }
 html.kq-kb-open .kq-exam-scroll { padding-bottom: 320px; }
 @media (prefers-color-scheme: dark) { .kitaq-exam .kq-overlay.warn { background: #33270b; color: #fde68a; } }
+
+/* Perbesar gambar: di bawah watermark (z 8) agar gambar yang diperbesar tetap ber-watermark, di atas kartu soal. */
+.kq-zoom { position: fixed; inset: 0; z-index: 7; background: #fff; display: flex; flex-direction: column; }
+.kq-zoom[hidden] { display: none; }
+.kq-zoom-stage { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+.kq-zoom-stage img { display: block; max-width: none; min-width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.kq-zoom-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--surface); }
+.kq-zoom-bar button:not(.kq-btn-primary) { width: 48px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-size: 22px; font-weight: 800; color: var(--text); }
+.kq-zoom-bar .kq-btn-primary { width: auto; padding: 0 22px; height: 44px; margin: 0 0 0 8px; }
+#kq-zoom-level { min-width: 52px; text-align: center; font-weight: 700; }
+.kq-zoom-btn { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; }

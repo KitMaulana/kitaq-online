@@ -40,6 +40,8 @@ class QuestionEditor extends Component
     public array $left = [];
     public array $right = [];
     public array $optionUploads = [];
+    /** Unggah banyak gambar opsi sekaligus → dipasang ke A, B, C, … sesuai urutan nama berkas. */
+    public $bulkOptionUploads = [];
 
     public string $keyPg = '';
     public array $keyPgk = [];
@@ -171,6 +173,33 @@ class QuestionEditor extends Component
         unset($this->optionUploads[$key]);
     }
 
+    /**
+     * Gambar opsi sekaligus (mis. 5 potongan screenshot A–E). Diurutkan alami berdasarkan nama berkas
+     * (a.png, b.png … atau 1.png, 2.png …) lalu dipasang ke opsi berurutan; opsi ditambah bila kurang (maks 8).
+     */
+    public function updatedBulkOptionUploads(): void
+    {
+        $files = array_values(array_filter((array) $this->bulkOptionUploads));
+        if (! $files || ! in_array($this->type, ['pg', 'pgk', 'bs'], true)) {
+            $this->bulkOptionUploads = [];
+
+            return;
+        }
+        $this->validate(['bulkOptionUploads' => ['array', 'max:8'], 'bulkOptionUploads.*' => ['image', 'max:4096']], [], ['bulkOptionUploads.*' => 'gambar opsi', 'bulkOptionUploads' => 'gambar opsi']);
+        usort($files, fn ($a, $b) => strnatcasecmp((string) $a->getClientOriginalName(), (string) $b->getClientOriginalName()));
+        $optimizer = app(ImageOptimizer::class);
+        foreach ($files as $i => $file) {
+            while (! isset($this->options[$i]) && count($this->options) < 8) {
+                $this->addOption();
+            }
+            if (isset($this->options[$i])) {
+                $this->options[$i]['image'] = $optimizer->storeUpload($file);
+            }
+        }
+        $this->bulkOptionUploads = [];
+        $this->toast('success', count($files) . ' gambar dipasang ke opsi ' . implode(', ', array_slice(array_column($this->options, 'key'), 0, count($files))));
+    }
+
     public function updatedAudioUpload(): void
     {
         $this->validate(['audioUpload' => ['file', 'max:10240', 'mimes:mp3,m4a,ogg,wav']], [], ['audioUpload' => 'audio']);
@@ -268,8 +297,11 @@ class QuestionEditor extends Component
 
         if (in_array($this->type, ['pg', 'pgk', 'bs'], true)) {
             $filled = array_filter($this->options, fn ($o) => trim($o['content']) !== '' || $o['image']);
-            if (count($filled) < 2 || count($filled) !== count($this->options)) {
-                $this->addError('options', 'Isi semua opsi/pernyataan (minimal 2). Hapus opsi yang tidak dipakai.');
+            // Soal gambar utuh: pilihan A–E ada di dalam gambar soal → semua opsi boleh berupa label kosong.
+            $labelOnly = in_array($this->type, ['pg', 'pgk'], true) && ! $filled && count($this->options) >= 2
+                && ($this->image || str_contains($this->content, '<img'));
+            if (! $labelOnly && (count($filled) < 2 || count($filled) !== count($this->options))) {
+                $this->addError('options', 'Isi semua opsi/pernyataan (teks atau gambar, minimal 2). Hapus opsi yang tidak dipakai. Untuk soal gambar utuh, kosongkan SEMUA teks opsi dan unggah gambar soal.');
 
                 return;
             }

@@ -2,6 +2,7 @@
     <x-ui.page-header :title="$bank->name" :subtitle="$bank->subject->name . ' · ' . $questions->total() . ' soal'" :crumbs="['Bank Soal' => route('admin.banks'), $bank->name]">
         <x-slot:actions>
             <x-ui.button variant="secondary" icon="upload" wire:click="$set('showImport', true)">Import Excel + ZIP</x-ui.button>
+            <x-ui.button variant="secondary" icon="image" :href="route('admin.banks.quick-images', [$bank])">Soal Gambar Cepat</x-ui.button>
             <x-ui.button icon="plus" :href="route('admin.banks.question', [$bank])">Tambah Soal</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
@@ -83,6 +84,13 @@
                 @error('xlsx')<x-ui.alert tone="danger">{{ $message }}</x-ui.alert>@enderror
                 <x-ui.file-drop wire:model="zip" accept=".zip" label="ZIP gambar (opsional)" hint="Semua gambar dalam satu ZIP tanpa folder. JPG/PNG/WEBP maks 2 MB; otomatis dikonversi WebP ≤ 1600 px." />
                 @error('zip')<x-ui.alert tone="danger">{{ $message }}</x-ui.alert>@enderror
+                <div class="text-xs muted" style="line-height:1.6">
+                    <b>Tidak perlu mengetik nama gambar di Excel.</b> Bila kolom gambar kosong, gambar dicocokkan otomatis dari nama berkas
+                    (nomor = kolom <code>no</code> atau urutan baris):
+                    soal <code>5.png</code> / <code>soal5.png</code> · opsi <code>5a.png</code>, <code>5_b.png</code>, <code>5-c.png</code> …<br>
+                    <b>Soal gambar utuh</b> (pilihan A–E ada di gambar): isi tipe PG, kunci, dan gambar soal saja; opsi dibuat sebagai label A–E
+                    (kolom opsional <code>jumlah_opsi</code> = 4 untuk A–D). Untuk banyak screenshot sekaligus, pakai juga menu <b>Soal Gambar Cepat</b>.
+                </div>
                 <p class="text-sm muted">Kunci — PG: <b>B</b> · PGK: <b>A,C</b> · BS: <b>B,S,B</b> · JODOH: <b>1-C,2-A</b> · ISIAN: <b>Serang|Kota Serang</b> · URAIAN: kosong.</p>
             </div>
         @elseif ($importStep === 2)

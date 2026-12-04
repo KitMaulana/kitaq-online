@@ -46,10 +46,13 @@ class QuestionImporter
         }
 
         $rows = [];
+        $seq = 0;
         foreach (Xlsx::readAssoc($xlsxPath, 'soal') as $i => $r) {
             if (! array_filter($r, fn ($v) => $v !== null && $v !== '')) {
                 continue;
             }
+            $seq++;
+            $r = $this->autoMatchImages($r, $seq, $zipNames);
             $rows[] = $this->validateRow($r, $i + 2, $zipNames, $stimuli);
         }
 
@@ -96,6 +99,44 @@ class QuestionImporter
         return $name !== '' && ! str_contains($name, '..') && ! preg_match('#[/\\\\:]#', $name) && ! str_starts_with($name, '.');
     }
 
+    /**
+     * Cocokkan gambar otomatis dari nama berkas di ZIP bila kolom gambar di Excel kosong — guru tidak perlu
+     * mengetik nama berkas satu per satu. Nomor soal = kolom "no" (bila angka) atau urutan baris (1, 2, 3, …).
+     *   Soal : 5.png · soal5.png · soal_5.png
+     *   Opsi : 5a.png · 5_a.png · 5-a.png · soal5a.png  (huruf a–e, besar/kecil sama saja)
+     */
+    private function autoMatchImages(array $r, int $seq, array $zipNames): array
+    {
+        if (! $zipNames) {
+            return $r;
+        }
+        $no = trim((string) ($r['no'] ?? ''));
+        $n = ctype_digit($no) ? (string) (int) $no : (string) $seq;
+        $byBase = [];
+        foreach (array_keys($zipNames) as $name) {
+            $byBase[preg_replace('/\.[a-z0-9]+$/', '', $name)] = $name;
+        }
+        $find = function (array $bases) use ($byBase): ?string {
+            foreach ($bases as $b) {
+                if (isset($byBase[$b])) {
+                    return $byBase[$b];
+                }
+            }
+
+            return null;
+        };
+        if (trim((string) ($r['gambar_soal'] ?? '')) === '') {
+            $r['gambar_soal'] = $find([$n, "soal{$n}", "soal_{$n}", "soal-{$n}"]) ?? '';
+        }
+        foreach (self::LETTERS as $l) {
+            if (trim((string) ($r['gambar_' . $l] ?? '')) === '') {
+                $r['gambar_' . $l] = $find(["{$n}{$l}", "{$n}_{$l}", "{$n}-{$l}", "soal{$n}{$l}", "soal{$n}_{$l}", "soal_{$n}_{$l}"]) ?? '';
+            }
+        }
+
+        return $r;
+    }
+
     private function validateRow(array $r, int $line, array $zipNames, array $stimuli): array
     {
         $errors = [];
@@ -116,6 +157,16 @@ class QuestionImporter
             if ($t !== '' || $img !== '') {
                 $options[strtoupper($l)] = ['text' => $t, 'image' => $img];
             }
+        }
+
+        // Soal gambar utuh: pilihan A–E ada DI DALAM gambar soal → opsi dibuat sebagai label saja.
+        if (in_array($type, ['pg', 'pgk'], true) && ! $options && trim((string) ($r['gambar_soal'] ?? '')) !== '') {
+            $count = (int) ($r['jumlah_opsi'] ?? 0);
+            $count = $count >= 2 && $count <= 5 ? $count : 5;
+            foreach (array_slice(self::LETTERS, 0, $count) as $l) {
+                $options[strtoupper($l)] = ['text' => '', 'image' => ''];
+            }
+            $warnings[] = 'Opsi dibuat sebagai label A–' . strtoupper(self::LETTERS[$count - 1]) . ' (pilihan jawaban ada di gambar soal)';
         }
 
         $images = array_filter(array_merge([(string) ($r['gambar_soal'] ?? '')], array_column($options, 'image')));
