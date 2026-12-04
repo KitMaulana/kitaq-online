@@ -38,4 +38,23 @@ it('watermark berada di atas kartu soal dan halaman ujian tidak bisa dicetak', f
     $js = file_get_contents(resource_path('js/exam/curtain.js'));
     expect($js)->toContain("addEventListener('blur'")->toContain('beforeprint')->toContain('document.hasFocus()')
         ->toContain('seenFocus');
+
+    // Watermark = ubin SVG berulang (bukan ::before yang dulu tergeser ke luar layar sehingga tak terlihat).
+    expect($css)->not->toContain('.kq-watermark::before')->toContain('background-repeat: repeat')
+        ->and($js)->toContain('watermark.style.backgroundImage')->toContain('export function watermarkTile(name, sub');
+});
+
+it('ubin watermark memuat nama dan NISN utuh dalam dua baris yang muat di layar HP', function () {
+    $node = trim((string) shell_exec('node --version 2>&1'));
+    if (! str_starts_with($node, 'v')) {
+        $this->markTestSkipped('Node tidak tersedia');
+    }
+    $mod = 'file:///' . str_replace('\\', '/', resource_path('js/exam/curtain.js'));
+    $script = "import('{$mod}').then(({watermarkTile}) => { const a = watermarkTile('Muhammad Rizky Ramadhan Syahputra', '0081234599 · 08:15'); const b = watermarkTile('Ani <&> Q', '1'); console.log(JSON.stringify({w: a.w, h: a.h, svg: a.svg, esc: b.svg})); })";
+    $out = json_decode((string) shell_exec('node -e ' . escapeshellarg($script) . ' 2>&1'), true);
+
+    expect($out)->toBeArray()
+        ->and($out['svg'])->toContain('Muhammad Rizky Ramadhan Syahputra')->toContain('0081234599 · 08:15')->toContain('<tspan')
+        ->and($out['w'])->toBeLessThanOrEqual(400)          // muat di HP selebar 400 px
+        ->and($out['esc'])->toContain('Ani &lt;&amp;&gt; Q')->not->toContain('<&>');
 });

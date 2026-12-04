@@ -10,6 +10,28 @@
  *  - Watermark: nama · NISN · jam, di ATAS kartu soal (tembus sentuhan) dan bergeser pelan, sehingga
  *    screenshot yang dipotong ke bagian soal tetap bisa dilacak ke siswanya.
  */
+const xml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
+
+/**
+ * Satu ubin watermark: SATU teks miring utuh di tengah ubin. Ukuran ubin mengikuti panjang teks
+ * (nama panjang tidak terpotong di batas ubin). @returns {{svg:string,w:number,h:number}}
+ */
+export function watermarkTile(name, sub = '') {
+  const lines = [String(name).slice(0, 48), String(sub)].filter((l) => l !== '');
+  const len = Math.max(120, Math.max(...lines.map((l) => l.length)) * 8.6);   // perkiraan lebar teks 15px tebal
+  const w = Math.ceil(Math.max(340, len * 0.93 + 70));        // cos 22° ≈ 0,93
+  const h = Math.ceil(Math.max(170, len * 0.37 + 90));        // sin 22° ≈ 0,37 + tinggi 2 baris
+  const cx = w / 2;
+  const cy = h / 2;
+  const tspans = lines.map((l, i) => '<tspan x="' + cx + '" dy="' + (i === 0 ? (lines.length > 1 ? '-0.55em' : '0') : '1.25em') + '">' + xml(l) + '</tspan>').join('');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">'
+    + '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="middle"'
+    + ' transform="rotate(-22 ' + cx + ' ' + cy + ')" fill="#022684"'
+    + ' font-family="Inter,Arial,sans-serif" font-size="15" font-weight="800">' + tspans + '</text></svg>';
+
+  return { svg, w, h };
+}
+
 export function createCurtain({ curtain, watermark, enabled = true, isActive = () => true }) {
   const base = watermark ? (watermark.dataset.watermark || '') : '';
   let poll = null;
@@ -27,7 +49,14 @@ export function createCurtain({ curtain, watermark, enabled = true, isActive = (
     if (!watermark || !base) return;
     const d = new Date();
     const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    watermark.dataset.watermark = base + ' · ' + hhmm;
+    const text = base + ' · ' + hhmm;
+    watermark.dataset.watermark = text;
+    // Ubin SVG berulang memenuhi seluruh layar (CSP halaman ujian mengizinkan img-src data:).
+    // base = "Nama · NISN" → baris 1 nama, baris 2 "NISN · jam" (muat di layar HP walau nama panjang).
+    const cut = base.lastIndexOf(' · ');
+    const tile = cut > 0 ? watermarkTile(base.slice(0, cut), base.slice(cut + 3) + ' · ' + hhmm) : watermarkTile(text);
+    watermark.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(tile.svg) + '")';
+    watermark.style.backgroundSize = tile.w + 'px ' + tile.h + 'px';
   };
 
   return {

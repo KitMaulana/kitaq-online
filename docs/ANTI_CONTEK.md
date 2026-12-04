@@ -121,7 +121,7 @@ Screenshot Power+Volume tidak memberi sinyal apa pun ke browser, jadi tidak bisa
   melakukannya saat panel notifikasi ditarik). Pengecekan cadangan hanya aktif bila perangkat pernah melaporkan
   fokus, agar perangkat yang selalu melapor "tidak fokus" tidak terkunci tirai. Tirai hanya visual; pelanggaran
   tetap dilaporkan shield dan diputuskan server.
-- **Watermark dinamis**: nama · NISN · jam (diperbarui tiap 30 dtk), di atas kartu soal (tembus sentuhan) dan
+- **Watermark dinamis**: ubin SVG berulang berisi nama / NISN · jam (diperbarui tiap 30 dtk), di atas kartu soal (tembus sentuhan) dan
   bergeser pelan, sehingga screenshot yang dipotong tetap bisa dilacak ke siswanya.
 - **Cetak diblokir**: `@media print` tidak menampilkan soal.
 - Prosedur pendukung: aktifkan **Sematkan aplikasi (Screen pinning)** di HP siswa — panel notifikasi & pindah
