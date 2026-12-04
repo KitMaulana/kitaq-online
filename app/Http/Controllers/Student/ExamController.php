@@ -125,6 +125,7 @@ class ExamController extends Controller
             ],
             'shield' => [
                 'blurGraceMs' => (int) $shield['blur_grace_ms'],
+                'curtainOnBlur' => (bool) ($shield['curtain_on_blur'] ?? true),
                 'splitMinWidthRatio' => (float) $shield['split_min_width_ratio'],
                 'splitMinHeightRatio' => (float) $shield['split_min_height_ratio'],
                 'requireFullscreen' => (bool) $s['require_fullscreen'],

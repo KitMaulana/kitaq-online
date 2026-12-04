@@ -15,6 +15,7 @@ import { KitaqKeyboard, KitaqTextbox } from '../keyboard/kitaq-keyboard.js';
 import { AnswerSync } from './answer-sync.js';
 import { autoRedraw } from '../shield/canvas-text.js';
 import { renderMath } from './math.js';
+import { createCurtain } from './curtain.js';
 
 const C = window.KITAQ_EXAM;
 const $ = (s, r = document) => r.querySelector(s);
@@ -86,6 +87,14 @@ const shield = createShield({
   },
 });
 
+/* ---------- Tirai privasi & watermark dinamis (anti-screenshot, best effort) ---------- */
+const curtain = createCurtain({
+  curtain: $('#kq-curtain'),
+  watermark: $('.kq-watermark'),
+  enabled: C.shield ? C.shield.curtainOnBlur !== false : true,
+  isActive: () => state.started && state.status !== 'done',
+});
+
 /* ---------- Prapemeriksaan & mulai ---------- */
 function runPrecheck() {
   const pre = shield.precheck();
@@ -105,6 +114,7 @@ $('#kq-start').addEventListener('click', async () => {
   if (!runPrecheck().ok) return;
   await shield.start();
   state.started = true;
+  curtain.start();
   $('#kq-confirm').hidden = true;
   $('#kq-exam').hidden = false;
   loadQuestion(state.no);
@@ -386,6 +396,7 @@ async function submit(forced) {
       }
     }
     if (res.ok) { sync.clear(); clearPos(); }
+    curtain.stop();
     shield.stop();
     location.href = data.redirect || C.endpoints.result;
   } catch (e) {
@@ -432,7 +443,7 @@ function renderState(s) {
     toast('Ujian dibuka kembali oleh pengawas.');
   }
   if (s.status === 'time_up') submit(true); // masa tenggang: kumpulkan sekarang beserta jawaban tertunda
-  if (s.status === 'done') { sync.clear(); clearPos(); shield.stop(); location.href = C.endpoints.result; }
+  if (s.status === 'done') { sync.clear(); clearPos(); curtain.stop(); shield.stop(); location.href = C.endpoints.result; }
   if (s.status === 'session_expired') location.href = C.endpoints.login;
 }
 $('[data-kq-overlay="warn"] button')?.addEventListener('click', (e) => { e.target.closest('[data-kq-overlay]').hidden = true; });

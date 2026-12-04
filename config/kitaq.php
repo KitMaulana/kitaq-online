@@ -59,6 +59,8 @@ return [
         'max_warnings' => (int) env('KITAQ_MAX_WARNINGS', 2),         // pelanggaran ke-3 mengunci
         'merge_window_sec' => 3,
         'blur_grace_ms' => 1200,
+        // Tirai privasi: soal langsung ditutup saat layar ujian kehilangan fokus (panel notifikasi, aplikasi lain).
+        'curtain_on_blur' => (bool) env('KITAQ_CURTAIN', true),
         'split_min_width_ratio' => 0.80,
         'split_min_height_ratio' => 0.62,
         'require_fullscreen' => true,                                 // Android, HarmonyOS, iPad, desktop

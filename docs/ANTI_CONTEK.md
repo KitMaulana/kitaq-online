@@ -112,6 +112,21 @@ Catatan iPhone: halaman `/pasang` dan halaman konfirmasi menampilkan panduan ber
 - Siswa yang memalsukan User-Agent (tertangkap sebagian oleh guard lain).
 - Untuk kontrol tingkat sistem → aplikasi native "KITAQ Exam Browser" (Spesifikasi Bagian 16).
 
+### Lapisan anti-screenshot (best effort, `resources/js/exam/curtain.js`)
+Screenshot Power+Volume tidak memberi sinyal apa pun ke browser, jadi tidak bisa diblokir dari web. Yang dilakukan:
+- **Tirai privasi** (`KITAQ_CURTAIN`, default aktif): begitu halaman kehilangan fokus — panel notifikasi ditarik,
+  aplikasi/jendela mengambang disentuh, pindah aplikasi, dialog cetak — soal langsung ditutup tanpa masa tenggang
+  (cek event `blur`/`visibilitychange` + `document.hasFocus()` tiap 200 ms). Screenshot dari tombol di panel
+  notifikasi menangkap layar kosong **bila browser melaporkan kehilangan fokus** (tidak semua browser Android
+  melakukannya saat panel notifikasi ditarik). Pengecekan cadangan hanya aktif bila perangkat pernah melaporkan
+  fokus, agar perangkat yang selalu melapor "tidak fokus" tidak terkunci tirai. Tirai hanya visual; pelanggaran
+  tetap dilaporkan shield dan diputuskan server.
+- **Watermark dinamis**: nama · NISN · jam (diperbarui tiap 30 dtk), di atas kartu soal (tembus sentuhan) dan
+  bergeser pelan, sehingga screenshot yang dipotong tetap bisa dilacak ke siswanya.
+- **Cetak diblokir**: `@media print` tidak menampilkan soal.
+- Prosedur pendukung: aktifkan **Sematkan aplikasi (Screen pinning)** di HP siswa — panel notifikasi & pindah
+  aplikasi tidak bisa dipakai selama tersemat (screenshot tombol fisik tetap bisa).
+
 ---
 
 ## 6. Checklist uji manual per platform (wajib sebelum dipakai)

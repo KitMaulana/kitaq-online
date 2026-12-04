@@ -84,6 +84,11 @@
     </nav>
 </main>
 
+{{-- Tirai privasi: menutup soal saat layar ujian tidak aktif (resources/js/exam/curtain.js) --}}
+<div id="kq-curtain" class="kq-curtain" hidden aria-hidden="true" data-kq>
+    <div><b>Kembali ke halaman ujian</b><p>Soal disembunyikan selama layar ujian tidak aktif.</p></div>
+</div>
+
 {{-- Keyboard Virtual KITAQ --}}
 <div id="kq-kb" data-kq hidden></div>
 

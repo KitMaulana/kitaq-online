@@ -40,8 +40,19 @@
 .kq-nav .kq-btn-primary { flex: 2; height: 46px; }
 html.kq-kb-open .kq-nav { display: none; }
 
-.kq-watermark { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .06; overflow: hidden; }
-.kq-watermark::before { content: attr(data-watermark) "   " attr(data-watermark) "   " attr(data-watermark); position: absolute; inset: -50%; transform: rotate(-24deg); font-weight: 800; font-size: 15px; color: var(--primary); line-height: 70px; word-spacing: 30px; white-space: pre-wrap; }
+.kq-watermark { position: fixed; inset: 0; pointer-events: none; z-index: 8; opacity: .085; overflow: hidden; }
+/* Di ATAS kartu soal (tembus sentuhan) & bergeser pelan: screenshot yang dipotong tetap memuat nama · NISN · jam. */
+.kq-watermark::before { content: attr(data-watermark) "     " attr(data-watermark) "     " attr(data-watermark) "     " attr(data-watermark); position: absolute; inset: -60%; transform: rotate(-24deg); font-weight: 800; font-size: 15px; color: var(--primary); line-height: 64px; word-spacing: 24px; white-space: pre-wrap; animation: kq-wm-drift 90s linear infinite alternate; }
+@keyframes kq-wm-drift { from { translate: 0 0; } to { translate: 60px 90px; } }
+@media (prefers-reduced-motion: reduce) { .kq-watermark::before { animation: none; } }
+
+/* Tirai privasi: di atas segalanya saat layar ujian tidak aktif. */
+.kq-curtain { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; background: var(--surface); color: var(--text); }
+.kq-curtain[hidden] { display: none; }
+.kq-curtain b { display: block; font-size: 18px; margin-bottom: 6px; }
+.kq-curtain p { color: var(--muted, #64748b); font-size: 14px; }
+/* Cetak halaman ujian tidak menampilkan soal. */
+@media print { body > * { display: none !important; } body::after { content: "Halaman ujian tidak dapat dicetak."; display: block; padding: 40px; font: 700 18px sans-serif; } }
 
 .kq-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-radius: 22px 22px 0 0; padding: 18px; box-shadow: 0 -10px 30px rgba(0,0,0,.2); }
 .kq-map-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px; }
