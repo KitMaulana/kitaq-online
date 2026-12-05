@@ -63,6 +63,10 @@ Alpine.data('kqDropdown', () => ({
     const trigger = this.$refs.trigger;
     const menu = this.$refs.menu;
     if (!trigger || !menu) return;
+    if (!menu.offsetWidth) { requestAnimationFrame(() => { if (this.open) this.place(); }); return; }
+    // Leluhur ber-backdrop-filter/transform (mis. topbar) menggeser titik nol position:fixed — ukur dulu.
+    Object.assign(menu.style, { position: 'fixed', top: '0px', left: '0px', right: 'auto', bottom: 'auto' });
+    const origin = menu.getBoundingClientRect();
     const r = trigger.getBoundingClientRect();
     const mw = menu.offsetWidth || 210;
     const mh = menu.offsetHeight || 160;
@@ -75,7 +79,10 @@ Alpine.data('kqDropdown', () => ({
     let left = r.right - mw;
     if (left < 8) left = Math.max(8, r.left);
     if (left + mw > vw - 8) left = Math.max(8, vw - mw - 8);
-    this.menuStyle = `position:fixed;top:${Math.round(top)}px;left:${Math.round(left)}px;right:auto;bottom:auto;`;
+    const y = `${Math.round(top - origin.top)}px`;
+    const x = `${Math.round(left - origin.left)}px`;
+    Object.assign(menu.style, { top: y, left: x });
+    this.menuStyle = `position:fixed;top:${y};left:${x};right:auto;bottom:auto;`;
   },
   init() {
     const repositionOrClose = (e) => {
