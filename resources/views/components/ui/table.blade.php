@@ -1,5 +1,5 @@
-@props(['sticky' => true])
-<div {{ $attributes->class(['table-wrap']) }} @if(! $sticky) style="max-height:none" @endif>
+@props(['sticky' => false])
+<div {{ $attributes->class(['table-wrap', 'is-sticky' => $sticky]) }}>
     <table>
         @isset($head)<thead><tr>{{ $head }}</tr></thead>@endisset
         <tbody>{{ $slot }}</tbody>

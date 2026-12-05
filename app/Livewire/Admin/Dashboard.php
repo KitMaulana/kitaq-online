@@ -2,9 +2,12 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\AttemptAnswer;
+use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamSchedule;
 use App\Models\MonitorAlert;
+use App\Models\QuestionBank;
 use App\Models\ShieldEvent;
 use App\Models\Student;
 use App\Support\SystemHealth;
@@ -47,6 +50,18 @@ class Dashboard extends Component
             ->selectRaw('exam_schedule_id, COUNT(*) as total, SUM(CASE WHEN started_at IS NOT NULL THEN 1 ELSE 0 END) as started')
             ->groupBy('exam_schedule_id')->get()->keyBy('exam_schedule_id');
 
+        $canTeach = $user->hasAnyRole(['super_admin', 'operator', 'guru']);
+        $banksCount = $canTeach ? QuestionBank::query()->visibleTo($user)->count() : 0;
+        $examsCount = $canTeach ? Exam::query()->visibleTo($user)->count() : 0;
+        $pendingGrading = $canTeach
+            ? AttemptAnswer::query()
+                ->whereNull('score')
+                ->whereHas('question', fn ($q) => $q->where('type', 'uraian'))
+                ->whereHas('attempt', fn ($q) => $q->whereIn('status', ExamAttempt::DONE_STATUSES)
+                    ->whereHas('schedule', fn ($sq) => $sq->visibleTo($user)))
+                ->count()
+            : 0;
+
         return view('livewire.admin.dashboard', [
             'stats' => [
                 'students' => Student::query()->where('is_active', true)->count(),
@@ -54,6 +69,14 @@ class Dashboard extends Component
                 'running' => $today->where('status', 'open')->count(),
                 'online' => SystemHealth::onlineStudents(),
                 'violations' => $violationsToday,
+            ],
+            'roleMeta' => [
+                'isAdmin' => $user->isAdminLike(),
+                'isGuru' => $user->hasRole('guru'),
+                'isPengawas' => $user->hasRole('pengawas'),
+                'banks' => $banksCount,
+                'exams' => $examsCount,
+                'pendingGrading' => $pendingGrading,
             ],
             'today' => $today,
             'counts' => $counts,

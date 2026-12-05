@@ -26,10 +26,71 @@ registerImagePaste(Alpine);
 Alpine.data('appShell', () => ({
   collapsed: localStorage.getItem('kq:sidebar') === '1',
   open: false,
+  init() {
+    this.$watch('open', (v) => {
+      document.documentElement.style.overflow = v && window.innerWidth <= 900 ? 'hidden' : '';
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900 && this.open) this.open = false;
+    });
+  },
   toggle() {
     if (window.innerWidth <= 900) { this.open = !this.open; return; }
     this.collapsed = !this.collapsed;
     try { localStorage.setItem('kq:sidebar', this.collapsed ? '1' : '0'); } catch (e) { /* abaikan */ }
+  },
+}));
+
+/**
+ * Dropdown mengambang anti-terpotong (fixed positioning relatif terhadap viewport).
+ * Otomatis membalik ke atas bila dekat bagian bawah layar dan menjaga jarak aman tepi kanan/kiri.
+ */
+Alpine.data('kqDropdown', () => ({
+  open: false,
+  menuStyle: '',
+  _onScroll: null,
+  _onResize: null,
+  toggle() {
+    this.open = !this.open;
+    if (this.open) {
+      this.$nextTick(() => this.place());
+    }
+  },
+  close() {
+    this.open = false;
+  },
+  place() {
+    const trigger = this.$refs.trigger;
+    const menu = this.$refs.menu;
+    if (!trigger || !menu) return;
+    const r = trigger.getBoundingClientRect();
+    const mw = menu.offsetWidth || 210;
+    const mh = menu.offsetHeight || 160;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const gap = 6;
+    const spaceBelow = vh - r.bottom;
+    const flipUp = spaceBelow < mh + gap && r.top > mh + gap;
+    const top = flipUp ? Math.max(8, r.top - mh - gap) : Math.min(vh - mh - 8, r.bottom + gap);
+    let left = r.right - mw;
+    if (left < 8) left = Math.max(8, r.left);
+    if (left + mw > vw - 8) left = Math.max(8, vw - mw - 8);
+    this.menuStyle = `position:fixed;top:${Math.round(top)}px;left:${Math.round(left)}px;right:auto;bottom:auto;`;
+  },
+  init() {
+    const repositionOrClose = (e) => {
+      if (!this.open) return;
+      if (this.$refs.menu && e.target instanceof Node && this.$refs.menu.contains(e.target)) return;
+      this.open = false;
+    };
+    this._onScroll = repositionOrClose;
+    this._onResize = () => { if (this.open) this.place(); };
+    window.addEventListener('scroll', this._onScroll, true);
+    window.addEventListener('resize', this._onResize);
+  },
+  destroy() {
+    if (this._onScroll) window.removeEventListener('scroll', this._onScroll, true);
+    if (this._onResize) window.removeEventListener('resize', this._onResize);
   },
 }));
 

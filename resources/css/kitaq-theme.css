@@ -26,18 +26,21 @@
   --bg: #f4f7fc;
   --surface: #ffffff;
   --surface-2: #f1f5fb;
-  --border: #e3e9f4;
+  --border: #e2e8f3;
+  --border-strong: #cdd7ea;
   --text: #0f172a;
   --text-muted: #5b6b88;
 
-  --sidebar-from: #011a5c;
+  --sidebar-from: #01174f;
   --sidebar-to: #022684;
 
   --radius-card: 16px;
   --radius-control: 10px;
   --radius-modal: 18px;
-  --shadow-card: 0 1px 2px rgba(2, 38, 132, .06), 0 4px 16px rgba(2, 38, 132, .06);
-  --shadow-pop: 0 12px 40px rgba(2, 22, 84, .22);
+  --shadow-xs: 0 1px 2px rgba(2, 38, 132, .05);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(2, 38, 132, .045);
+  --shadow-hover: 0 4px 12px rgba(2, 38, 132, .08), 0 10px 24px rgba(2, 38, 132, .06);
+  --shadow-pop: 0 12px 36px -4px rgba(2, 22, 84, .18), 0 4px 12px rgba(15, 23, 42, .08);
 }
 
 /* ---- Mode gelap ---- */
@@ -59,14 +62,17 @@
   --surface: #111a2e;
   --surface-2: #16213a;
   --border: #223054;
+  --border-strong: #2e4170;
   --text: #e6ecf8;
   --text-muted: #93a3c4;
 
-  --sidebar-from: #0a1430;
-  --sidebar-to: #0e1d4a;
+  --sidebar-from: #09122b;
+  --sidebar-to: #0d1c45;
 
-  --shadow-card: 0 0 0 1px rgba(255, 255, 255, .02);
-  --shadow-pop: 0 12px 40px rgba(0, 0, 0, .5);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .24);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, .02), 0 6px 18px rgba(0, 0, 0, .25);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-pop: 0 16px 44px rgba(0, 0, 0, .55);
 }
 
 /* ---- Hubungkan ke utilitas Tailwind: bg-surface, text-muted, border-line, dll ---- */
@@ -114,10 +120,29 @@
 /* ---- Dasar ---- */
 html { color-scheme: light; }
 [data-theme="dark"] html, html[data-theme="dark"] { color-scheme: dark; }
-body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
 .tabular { font-variant-numeric: tabular-nums; }
 
 :focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+
+/* Pergantian logo otomatis terang/gelap */
+.kq-logo-dark { display: none; }
+[data-theme="dark"] .kq-logo-light { display: none; }
+[data-theme="dark"] .kq-logo-dark { display: block; }
+
+/* Scrollbar halus */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 7px; height: 7px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }

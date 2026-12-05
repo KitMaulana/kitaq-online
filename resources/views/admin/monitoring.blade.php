@@ -59,9 +59,9 @@
                         <div class="foot" x-show="c.attempt_id">
                             <button type="button" class="btn btn-danger sm" x-show="c.status === 'locked'" x-on:click="open('unlock', c)"><svg class="ico sm"><use href="#i-unlock"/></svg>Buka</button>
                             <button type="button" class="btn btn-secondary sm" x-on:click="showDetail(c)">Log</button>
-                            <div class="dropdown" x-data="{ o: false }" x-on:click.outside="o = false">
-                                <button type="button" class="btn btn-secondary sm" x-on:click="o = !o" aria-label="Aksi lain">⋯</button>
-                                <div class="dropdown-menu" x-show="o" x-cloak x-on:click="o = false">
+                            <div class="dropdown" x-data="kqDropdown" x-on:click.outside="close()">
+                                <button type="button" x-ref="trigger" class="btn btn-secondary sm" x-on:click.stop="toggle()" aria-label="Aksi lain">⋯</button>
+                                <div class="dropdown-menu" x-ref="menu" x-show="open" x-cloak x-transition.opacity.duration.120ms :style="menuStyle" x-on:click="close()">
                                     <button type="button" x-on:click="open('message', c)"><svg class="ico"><use href="#i-message"/></svg>Kirim pesan</button>
                                     <button type="button" x-on:click="open('extend', c)" x-show="c.status !== 'submitted'"><svg class="ico"><use href="#i-clock"/></svg>Tambah waktu</button>
                                     <button type="button" x-on:click="open('reset-login', c)"><svg class="ico"><use href="#i-refresh"/></svg>Reset login</button>

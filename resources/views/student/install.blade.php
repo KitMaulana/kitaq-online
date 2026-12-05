@@ -3,7 +3,9 @@
 @section('content')
 <div class="st-head">
     <a href="{{ url('/') }}" class="icon-btn" aria-label="Kembali"><svg class="ico"><use href="#i-chevl"/></svg></a>
-    <img src="/images/kitaq-online-logo.png" alt="KITAQ ONLINE"><span style="width:40px"></span>
+    <img class="kq-logo-light" src="/images/kitaq-online-logo.png" alt="KITAQ ONLINE">
+    <img class="kq-logo-dark" src="/images/kitaq-online-logo-dark.png" alt="KITAQ ONLINE">
+    <span style="width:38px"></span>
 </div>
 <div class="pad">
     <div class="hello"><h2>Pasang KITAQ ONLINE</h2><p>Buka KITAQ ONLINE dari ikon di Layar Utama agar tampil penuh tanpa bilah alamat. <b>Wajib di iPhone.</b></p></div>

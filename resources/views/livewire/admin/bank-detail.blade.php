@@ -25,20 +25,22 @@
                         <td class="tabular">{{ $questions->firstItem() + $i }}</td>
                         <td style="max-width:520px">
                             <a href="{{ route('admin.banks.question', [$bank, $q]) }}" class="font-semibold" style="color:var(--text)">{{ $q->plainText(140) ?: '(gambar)' }}</a>
-                            <div class="text-xs muted">@if($q->stimulus)📄 {{ $q->stimulus->title ?? 'Stimulus' }} · @endif @if($q->image)🖼 gambar · @endif{{ $q->options->count() }} opsi @if($q->package)· Paket {{ $q->package }}@endif</div>
+                            <div class="text-xs muted flex items-center gap-2 flex-wrap mt-0.5">@if($q->stimulus)<span class="inline-flex items-center gap-1"><x-ui.icon name="file" size="sm" />{{ $q->stimulus->title ?? 'Stimulus' }}</span>@endif @if($q->image)<span class="inline-flex items-center gap-1"><x-ui.icon name="image" size="sm" />Gambar</span>@endif<span>{{ $q->options->count() }} opsi</span>@if($q->package)<span>· Paket {{ $q->package }}</span>@endif</div>
                         </td>
                         <td><x-ui.badge tone="info">{{ $q->typeLabel() }}</x-ui.badge></td>
                         <td class="tabular">{{ rtrim(rtrim(number_format($q->weight, 2, ',', '.'), '0'), ',') }}</td>
                         <td class="text-sm">{{ ucfirst((string) $q->difficulty) ?: '-' }}</td>
                         <td class="text-right whitespace-nowrap">
-                            <button type="button" class="icon-btn" aria-label="Naik" wire:click="move({{ $q->id }}, -1)">↑</button>
-                            <button type="button" class="icon-btn" aria-label="Turun" wire:click="move({{ $q->id }}, 1)">↓</button>
-                            <x-ui.dropdown>
-                                <button type="button" wire:click="preview({{ $q->id }})"><x-ui.icon name="phone" />Pratinjau HP</button>
-                                <a href="{{ route('admin.banks.question', [$bank, $q]) }}"><x-ui.icon name="edit" />Ubah</a>
-                                <button type="button" wire:click="duplicate({{ $q->id }})"><x-ui.icon name="copy" />Gandakan</button>
-                                <hr><button type="button" class="danger" wire:click="askDelete({{ $q->id }})"><x-ui.icon name="trash" />Hapus</button>
-                            </x-ui.dropdown>
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" class="icon-btn" aria-label="Naik" title="Naikkan urutan" wire:click="move({{ $q->id }}, -1)"><x-ui.icon name="arrowu" size="sm" /></button>
+                                <button type="button" class="icon-btn" aria-label="Turun" title="Turunkan urutan" wire:click="move({{ $q->id }}, 1)"><x-ui.icon name="arrowd" size="sm" /></button>
+                                <x-ui.dropdown>
+                                    <button type="button" wire:click="preview({{ $q->id }})"><x-ui.icon name="phone" />Pratinjau HP</button>
+                                    <a href="{{ route('admin.banks.question', [$bank, $q]) }}"><x-ui.icon name="edit" />Ubah</a>
+                                    <button type="button" wire:click="duplicate({{ $q->id }})"><x-ui.icon name="copy" />Gandakan</button>
+                                    <hr><button type="button" class="danger" wire:click="askDelete({{ $q->id }})"><x-ui.icon name="trash" />Hapus</button>
+                                </x-ui.dropdown>
+                            </div>
                         </td>
                     </tr>
                 @endforeach

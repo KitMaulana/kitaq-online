@@ -24,57 +24,75 @@
 </head>
 <body>
 <x-ui.icons />
-<div class="app" x-data="appShell" :class="{ collapsed: collapsed, open: open }">
+<div class="app" x-data="appShell" :class="{ collapsed: collapsed, open: open }" x-on:keydown.escape.window="if (open) open = false">
     {{-- ========== SIDEBAR ========== --}}
     <aside class="sidebar" aria-label="Navigasi utama">
-        <a href="{{ route('admin.dashboard') }}" class="brand-card" aria-label="KITAQ ONLINE — Dashboard">
-            <img class="full" src="/images/kitaq-online-logo.png" alt="KITAQ ONLINE">
-            <img class="mark" src="/images/ciptakita-mark.png" alt="KITAQ">
-        </a>
+        <div class="sidebar-top">
+            <a href="{{ route('admin.dashboard') }}" class="brand-card" aria-label="KITAQ ONLINE — Dashboard">
+                <img class="full" src="/images/kitaq-online-logo-dark.png" alt="KITAQ ONLINE">
+                <img class="mark" src="/images/ciptakita-mark.png" alt="KITAQ">
+            </a>
+            <button type="button" class="sidebar-close only-mobile" aria-label="Tutup menu" x-on:click="open = false">
+                <x-ui.icon name="x" size="sm" />
+            </button>
+        </div>
         <nav class="nav">
             @foreach ($menu as $group)
                 <div class="nav-label">{{ $group['label'] }}</div>
                 @foreach ($group['items'] as $item)
-                    <a href="{{ route($item['route']) }}" @class(['nav-item', 'active' => request()->routeIs($item['match'])]) title="{{ $item['label'] }}">
+                    <a href="{{ route($item['route']) }}" @class(['nav-item', 'active' => request()->routeIs($item['match'])]) title="{{ $item['label'] }}" data-tip="{{ $item['label'] }}" x-on:click="if (window.innerWidth <= 900) open = false">
                         <x-ui.icon :name="$item['icon']" /><span>{{ $item['label'] }}</span>
                     </a>
                 @endforeach
             @endforeach
         </nav>
-        <div class="sidebar-foot"><b>KITAQ ONLINE</b> v{{ kitaq_version() }}<br>© {{ date('Y') }} CiptaKita.id</div>
+        <div class="sidebar-foot">
+            <div class="sidebar-school">{{ school('school_name') }}</div>
+            <b>KITAQ ONLINE</b> v{{ kitaq_version() }} · © {{ date('Y') }} CiptaKita.id
+        </div>
     </aside>
-    <div class="only-mobile" x-show="open" x-cloak x-on:click="open = false" style="position:fixed;inset:0;background:rgba(5,14,45,.45);z-index:25"></div>
+    <div class="sidebar-backdrop only-mobile" x-show="open" x-cloak x-transition.opacity x-on:click="open = false"></div>
 
     {{-- ========== MAIN ========== --}}
     <div class="main">
         <header class="topbar">
             <button type="button" class="icon-btn" aria-label="Lipat/buka menu" x-on:click="toggle()"><x-ui.icon name="menu" /></button>
             <button type="button" class="search" x-on:click="$dispatch('kq:palette')" aria-label="Cari (Ctrl+K)">
-                <x-ui.icon name="search" /><span>Cari halaman, siswa, ujian…</span><x-ui.kbd>Ctrl</x-ui.kbd><x-ui.kbd>K</x-ui.kbd>
+                <x-ui.icon name="search" size="sm" />
+                <span class="search-txt-full">Cari halaman, siswa, atau ujian…</span>
+                <span class="search-txt-short">Cari…</span>
+                <span class="search-kbds hide-mobile"><x-ui.kbd>Ctrl</x-ui.kbd><x-ui.kbd>K</x-ui.kbd></span>
             </button>
             <div class="spacer"></div>
             @if (Route::has('admin.health') && $user->isAdminLike())
                 <a href="{{ route('admin.health') }}" @class(['chip-server hide-mobile', 'warn' => ! $cronOk]) title="{{ $cronOk ? 'Cron berjalan normal' : 'Cron/antrean terlambat — klik untuk memeriksa' }}">
-                    <span class="pulse"></span>{{ fmt_num($online) }} siswa online
+                    <span class="pulse"></span><span class="tabular">{{ fmt_num($online) }}</span> siswa online
                 </a>
             @else
-                <span class="chip-server hide-mobile"><span class="pulse"></span>{{ fmt_num($online) }} siswa online</span>
+                <span class="chip-server hide-mobile"><span class="pulse"></span><span class="tabular">{{ fmt_num($online) }}</span> siswa online</span>
             @endif
-            <a href="{{ Route::has('admin.monitoring.index') ? route('admin.monitoring.index') : '#' }}" class="icon-btn" aria-label="Notifikasi pelanggaran">
+            <a href="{{ Route::has('admin.monitoring.index') ? route('admin.monitoring.index') : '#' }}" class="icon-btn" aria-label="Notifikasi pelanggaran" title="Monitoring Live">
                 <x-ui.icon name="bell" />@if($alertCount)<span class="dot">{{ $alertCount > 99 ? '99+' : $alertCount }}</span>@endif
             </a>
-            <button type="button" class="icon-btn" aria-label="Ganti tema terang/gelap" x-on:click="$store.theme.toggle()">
+            <button type="button" class="icon-btn" aria-label="Ganti tema terang/gelap" title="Ganti tema" x-on:click="$store.theme.toggle()">
                 <svg class="ico" x-show="$store.theme.value !== 'dark'"><use href="#i-moon"/></svg>
                 <svg class="ico" x-show="$store.theme.value === 'dark'" x-cloak><use href="#i-sun"/></svg>
             </button>
             <x-ui.dropdown label="Menu pengguna">
                 <x-slot:trigger>
-                    <button type="button" class="user" style="background:none;border:0;color:inherit" aria-label="Menu pengguna">
-                        <x-ui.avatar :name="$user->name" />
-                        <span class="meta hide-mobile" style="text-align:left"><b>{{ $user->name }}</b><small>{{ $user->roleLabel() }}</small></span>
+                    <button type="button" class="user" aria-label="Menu pengguna">
+                        <x-ui.avatar :name="$user->name" :size="34" />
+                        <span class="meta hide-mobile"><b>{{ $user->name }}</b><small>{{ $user->roleLabel() }}</small></span>
+                        <x-ui.icon name="chevd" size="sm" class="hide-mobile muted" />
                     </button>
                 </x-slot:trigger>
-                <a href="{{ route('admin.profile') }}"><x-ui.icon name="user" />Profil & password</a>
+                <div class="dropdown-header">
+                    <b>{{ $user->name }}</b>
+                    <small>{{ $user->roleLabel() }}</small>
+                </div>
+                <hr>
+                <a href="{{ route('admin.profile') }}"><x-ui.icon name="user" />Profil &amp; password</a>
+                <a href="{{ route('admin.about') }}"><x-ui.icon name="info" />Tentang KITAQ</a>
                 <hr>
                 <form method="POST" action="{{ route('admin.logout') }}">@csrf<button type="submit" class="danger"><x-ui.icon name="logout" />Keluar</button></form>
             </x-ui.dropdown>
@@ -92,12 +110,16 @@
 <div x-data="commandPalette(@js(\App\Support\AdminMenu::paletteItems($user)), @js(Route::has('admin.search') ? route('admin.search') : ''))"
      class="overlay" :class="open ? 'show' : ''" x-show="open" x-cloak x-on:click.self="open = false" role="dialog" aria-modal="true" aria-label="Pencarian cepat">
     <div class="palette" x-trap="open">
-        <input x-ref="q" x-model="q" x-on:input="search()" x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)" x-on:keydown.enter.prevent="go()" placeholder="Ketik nama halaman, siswa (nama/NISN), atau ujian…" aria-label="Kata kunci">
+        <div class="palette-input-wrap">
+            <x-ui.icon name="search" />
+            <input x-ref="q" x-model="q" x-on:input="search()" x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)" x-on:keydown.enter.prevent="go()" placeholder="Ketik nama halaman, siswa (nama/NISN), atau ujian…" aria-label="Kata kunci">
+            <x-ui.kbd>Esc</x-ui.kbd>
+        </div>
         <ul>
             <template x-for="(it, i) in results" :key="it.url + i">
                 <li :class="i === idx && 'on'" x-on:mouseenter="idx = i" x-on:click="go(it)"><span x-text="it.label"></span><small x-text="it.group"></small></li>
             </template>
-            <li x-show="!results.length" class="muted">Tidak ada hasil.</li>
+            <li x-show="!results.length" class="muted" style="justify-content:center;padding:24px">Tidak ada hasil yang cocok.</li>
         </ul>
     </div>
 </div>

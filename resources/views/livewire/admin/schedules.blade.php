@@ -20,7 +20,7 @@
             @foreach ($schedules as $s)
                 <tr wire:key="s-{{ $s->id }}">
                     <td class="tabular"><b>{{ $s->date->format('d/m/Y') }}</b><div class="text-xs muted">{{ $s->opens_at->format('H:i') }}–{{ $s->closes_at->format('H:i') }} {{ $s->session?->name }}</div></td>
-                    <td><b>{{ $s->exam->name }}</b><div class="text-xs muted">{{ $s->exam->subject->name }} @if($s->ip_allowlist)· 🔒 IP sekolah @endif @if(! $s->token_required)· tanpa token @endif</div></td>
+                    <td><b>{{ $s->exam->name }}</b><div class="text-xs muted flex items-center gap-1.5 flex-wrap"><span>{{ $s->exam->subject->name }}</span>@if($s->ip_allowlist)<span class="inline-flex items-center gap-1"><x-ui.icon name="lock" size="sm" />IP sekolah</span>@endif @if(! $s->token_required)<span>· tanpa token</span>@endif</div></td>
                     <td>{{ $s->classroom?->name ?? 'Peserta khusus' }}</td>
                     <td class="text-sm">{{ $s->supervisors->pluck('name')->join(', ') ?: '-' }}</td>
                     <td class="tabular">{{ $s->started_count }}</td>

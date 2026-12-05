@@ -16,9 +16,14 @@
 <body>
 <x-ui.icons />
 <div class="guest">
+    <button type="button" class="icon-btn guest-theme" data-toggle-theme aria-label="Ganti tema terang/gelap" title="Ganti tema">
+        <svg class="ico" data-theme-icon="moon"><use href="#i-moon"/></svg>
+        <svg class="ico" data-theme-icon="sun" hidden><use href="#i-sun"/></svg>
+    </button>
     <div class="w-full max-w-md">
-        <div class="text-center mb-5">
-            <img src="/images/kitaq-online-logo.png" alt="KITAQ ONLINE" class="mx-auto" style="width:240px">
+        <div class="text-center mb-6">
+            <img src="/images/kitaq-online-logo.png" alt="KITAQ ONLINE" class="mx-auto kq-logo-light" style="width:230px">
+            <img src="/images/kitaq-online-logo-dark.png" alt="KITAQ ONLINE" class="mx-auto kq-logo-dark" style="width:230px">
         </div>
         <div class="card guest-card">
             @yield('content')

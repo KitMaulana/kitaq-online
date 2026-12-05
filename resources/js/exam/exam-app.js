@@ -185,7 +185,17 @@ function zoomButton(src, inside = false) {
   // Di dalam tombol opsi pakai <span role=button> (tombol bersarang tidak valid).
   const b = document.createElement(inside ? 'span' : 'button');
   if (inside) b.setAttribute('role', 'button'); else b.type = 'button';
-  b.className = 'kq-zoom-btn'; b.textContent = '🔍 Perbesar';
+  b.className = 'kq-zoom-btn';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '14'); svg.setAttribute('height', '14');
+  svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2.2');
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', '11'); c.setAttribute('cy', '11'); c.setAttribute('r', '8');
+  const l1 = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l1.setAttribute('x1', '21'); l1.setAttribute('y1', '21'); l1.setAttribute('x2', '16.65'); l1.setAttribute('y2', '16.65');
+  const l2 = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l2.setAttribute('x1', '11'); l2.setAttribute('y1', '8'); l2.setAttribute('x2', '11'); l2.setAttribute('y2', '14');
+  const l3 = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l3.setAttribute('x1', '8'); l3.setAttribute('y1', '11'); l3.setAttribute('x2', '14'); l3.setAttribute('y2', '11');
+  svg.append(c, l1, l2, l3);
+  const lbl = document.createElement('span'); lbl.textContent = 'Perbesar';
+  b.append(svg, lbl);
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openZoom(src); });
   return b;
 }
@@ -373,21 +383,24 @@ async function openMap() {
   items.forEach((it) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = it.no;
     b.className = 'kq-qn' + (it.flagged ? ' dbt' : it.answered ? ' ans' : '') + (it.no === state.no ? ' cur' : '');
-    b.addEventListener('click', () => { $('#kq-map').hidden = true; loadQuestion(it.no); });
+    b.addEventListener('click', () => { $('#kq-map').hidden = true; $('#kq-map-backdrop').hidden = true; loadQuestion(it.no); });
     grid.appendChild(b);
   });
   const answered = items.filter((i) => i.answered).length;
   $('#kq-map-count').textContent = `${answered}/${items.length} dijawab`;
   state.mapStats = { answered, total: items.length, flagged: items.filter((i) => i.flagged).length };
+  $('#kq-map-backdrop').hidden = false;
   $('#kq-map').hidden = false;
 }
 function isEmpty(a) { return a === null || a === undefined || a === '' || (Array.isArray(a) && !a.length) || (typeof a === 'object' && !Array.isArray(a) && !Object.keys(a).length); }
 
+function closeMap() { $('#kq-map').hidden = true; $('#kq-map-backdrop').hidden = true; }
 $('#kq-open-map').addEventListener('click', openMap);
-$('#kq-map-close').addEventListener('click', () => { $('#kq-map').hidden = true; });
+$('#kq-map-close').addEventListener('click', closeMap);
+$('#kq-map-backdrop')?.addEventListener('click', closeMap);
 // Jangan pakai confirm()/alert(): dialog bawaan browser bisa memicu blur (pelanggaran palsu).
 $('#kq-finish').addEventListener('click', () => {
-  $('#kq-map').hidden = true;
+  closeMap();
   const s = state.mapStats || { answered: 0, total: state.total, flagged: 0 };
   const left = s.total - s.answered;
   const elapsed = Math.round((performance.now() - (state.startedAt || 0)) / 1000);

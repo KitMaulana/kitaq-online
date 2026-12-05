@@ -1,7 +1,9 @@
 @props(['field', 'sort' => null, 'dir' => 'asc'])
 <th>
-    <button type="button" wire:click="sortBy('{{ $field }}')" class="inline-flex items-center gap-1 uppercase" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer">
-        {{ $slot }}
-        @if ($sort === $field)<span aria-hidden="true">{{ $dir === 'asc' ? '▲' : '▼' }}</span>@endif
+    <button type="button" wire:click="sortBy('{{ $field }}')" class="sort-th-btn @if($sort === $field) is-sorted @endif">
+        <span>{{ $slot }}</span>
+        @if ($sort === $field)
+            <x-ui.icon :name="$dir === 'asc' ? 'arrowu' : 'arrowd'" size="sm" />
+        @endif
     </button>
 </th>

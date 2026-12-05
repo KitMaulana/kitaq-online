@@ -10,10 +10,23 @@ import { detectPlatform } from '../shield/platform.js';
 const $ = (s, r = document) => r.querySelector(s);
 
 // Tema mengikuti sistem / pilihan tersimpan.
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('[data-theme-icon="moon"]').forEach((el) => { el.hidden = t === 'dark'; });
+  document.querySelectorAll('[data-theme-icon="sun"]').forEach((el) => { el.hidden = t !== 'dark'; });
+}
 try {
   const t = localStorage.getItem('kq:theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.dataset.theme = t;
+  applyTheme(t);
 } catch (e) { /* abaikan */ }
+
+document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('kq:theme', next); } catch (e) { /* abaikan */ }
+  });
+});
 
 // Service worker PWA (hanya HTTPS / localhost).
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -25,9 +38,19 @@ document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const input = document.getElementById(btn.dataset.togglePassword);
     if (!input) return;
-    input.type = input.type === 'password' ? 'text' : 'password';
-    btn.setAttribute('aria-label', input.type === 'password' ? 'Tampilkan' : 'Sembunyikan');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-label', show ? 'Sembunyikan' : 'Tampilkan');
+    const use = btn.querySelector('use');
+    if (use) use.setAttribute('href', show ? '#i-eyeoff' : '#i-eye');
   });
+});
+
+// Tutup alert flash otomatis / manual.
+document.querySelectorAll('[data-flash-wrap]').forEach((wrap) => {
+  const close = () => { wrap.hidden = true; };
+  wrap.querySelector('[data-dismiss-alert]')?.addEventListener('click', close);
+  setTimeout(close, 6500);
 });
 
 // Cegah kirim ganda.
@@ -61,7 +84,12 @@ if (tokenBox) {
     mode: 'token',
     maxLength: Number(tokenBox.dataset.length || 6),
     placeholder: 'Ketuk untuk isi token',
-    onActivate: (t) => kb.attach(t),
+    onActivate: (t) => {
+      kb.attach(t);
+      setTimeout(() => {
+        submit?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 60);
+    },
     onChange: (v) => { hidden.value = v; submit.disabled = v.length < Number(tokenBox.dataset.length || 6); },
   });
   submit.disabled = (hidden.value || '').length < Number(tokenBox.dataset.length || 6);

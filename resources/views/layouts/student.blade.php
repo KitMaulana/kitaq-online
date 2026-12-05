@@ -15,6 +15,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" href="/favicon.ico">
     <title>@yield('title', 'KITAQ ONLINE') — KITAQ ONLINE</title>
+    <script nonce="{{ Vite::cspNonce() }}">
+        (function () { var t = null; try { t = localStorage.getItem('kq:theme'); } catch (e) {} if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; })();
+    </script>
     @vite(['resources/js/student/student.js'])
 </head>
 <body>
@@ -25,8 +28,13 @@
 </div>
 @foreach (['success' => 'success', 'error' => 'danger', 'warning' => 'warning'] as $k => $tone)
     @if (session($k))
-        <div class="pad" style="position:fixed;left:0;right:0;top:12px;z-index:60;max-width:520px;margin:0 auto">
-            <x-ui.alert :tone="$tone">{{ session($k) }}</x-ui.alert>
+        <div class="pad" data-flash-wrap style="position:fixed;left:0;right:0;top:12px;z-index:60;max-width:520px;margin:0 auto">
+            <x-ui.alert :tone="$tone">
+                {{ session($k) }}
+                <x-slot:action>
+                    <button type="button" class="icon-btn" style="width:28px;height:28px" data-dismiss-alert aria-label="Tutup pemberitahuan"><svg class="ico sm"><use href="#i-x"/></svg></button>
+                </x-slot:action>
+            </x-ui.alert>
         </div>
     @endif
 @endforeach

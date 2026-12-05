@@ -2,7 +2,8 @@
 @section('title', 'Buka di browser')
 @section('content')
 <div class="pad login">
-    <img class="lg-logo" src="/images/kitaq-online-logo.png" alt="KITAQ ONLINE">
+    <img class="lg-logo kq-logo-light" src="/images/kitaq-online-logo.png" alt="KITAQ ONLINE">
+    <img class="lg-logo kq-logo-dark" src="/images/kitaq-online-logo-dark.png" alt="KITAQ ONLINE">
     <div class="card card-body">
         <h1 class="text-xl font-bold mb-2">Buka di browser yang diizinkan</h1>
         @if ($info['webview'])

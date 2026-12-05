@@ -528,7 +528,7 @@
     "src": "node_modules/katex/dist/fonts/KaTeX_Typewriter-Regular.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CXk13GiE.js",
+    "file": "assets/app-CvoUitKE.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -536,7 +536,7 @@
       "_katex-uLN8M5ZI.js"
     ],
     "css": [
-      "assets/app-XyBi-M1g.css"
+      "assets/app-CjSCk_D-.css"
     ],
     "assets": [
       "assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2",
@@ -672,7 +672,7 @@
     ]
   },
   "resources/js/exam/exam-app.js": {
-    "file": "assets/exam-app-FPZmqHYm.js",
+    "file": "assets/exam-app-BPSTtn65.js",
     "name": "exam-app",
     "src": "resources/js/exam/exam-app.js",
     "isEntry": true,
@@ -681,7 +681,7 @@
       "_katex-uLN8M5ZI.js"
     ],
     "css": [
-      "assets/exam-app-blnsL2t_.css"
+      "assets/exam-app-BcFVRziX.css"
     ],
     "assets": [
       "assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2",
@@ -817,7 +817,7 @@
     ]
   },
   "resources/js/student/student.js": {
-    "file": "assets/student-CetM3CNH.js",
+    "file": "assets/student-DCOjH9ZU.js",
     "name": "student",
     "src": "resources/js/student/student.js",
     "isEntry": true,
@@ -825,7 +825,7 @@
       "_kitaq-keyboard-wShMvOj-.js"
     ],
     "css": [
-      "assets/student-Lmm4udlB.css"
+      "assets/student-2Nwv5dfx.css"
     ],
     "assets": [
       "assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2",

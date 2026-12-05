@@ -6,7 +6,7 @@
     </x-ui.page-header>
 
     {{-- Navigasi nomor soal --}}
-    <div class="pill-tabs mb-4" aria-label="Nomor soal">
+    <div class="pill-tabs scroll mb-4" aria-label="Nomor soal">
         @foreach ($ids as $i => $id)
             <a href="{{ route('admin.banks.question', [$bank, $id]) }}" @class(['on' => $question && $question->id === $id])>{{ $i + 1 }}</a>
         @endforeach
@@ -108,7 +108,7 @@
                     <div class="full"><x-ui.editor wire:model="explanation" label="Pembahasan / rubrik (tidak dikirim ke siswa)" :hint="null" /></div>
                     <div>
                         <label class="text-sm font-semibold">Audio (opsional)</label>
-                        @if ($audio)<p class="text-sm mt-1">🎧 {{ basename($audio) }} <button type="button" class="btn btn-ghost sm" wire:click="$set('audio', null)">Hapus</button></p>
+                        @if ($audio)<p class="text-sm mt-1 inline-flex items-center gap-2"><x-ui.icon name="headphones" size="sm" /> {{ basename($audio) }} <button type="button" class="btn btn-ghost sm" wire:click="$set('audio', null)">Hapus</button></p>
                         @else<x-ui.file-drop wire:model="audioUpload" accept=".mp3,.m4a,.ogg,.wav" label="Unggah audio" />@endif
                     </div>
                     @if ($audio)<x-ui.input type="number" min="1" max="10" wire:model="audio_limit" label="Batas putar" />@endif
